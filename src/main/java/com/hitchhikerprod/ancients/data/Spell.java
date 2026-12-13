@@ -5,6 +5,7 @@ import com.hitchhikerprod.ancients.util.FileUtils;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 public class Spell {
@@ -61,25 +62,26 @@ public class Spell {
     }
 
     static void main(String[] args) {
-        // PRIEST.DTA
-        // SPELLS.DTA (wizard)
-        final String filename = args[0];
-        try (final RandomAccessFile f = new RandomAccessFile(filename, "r")) {
-            final byte[] data = new byte[Math.toIntExact(f.length())];
-            f.readFully(data);
+        final String path = args[0];
+        for (String filename : List.of("PRIEST.DTA", "SPELLS.DTA")) {
+            try (final RandomAccessFile f = new RandomAccessFile(path + "/" + filename, "r")) {
+                final byte[] data = new byte[Math.toIntExact(f.length())];
+                f.readFully(data);
 
-            System.out.format("%-16s  %4s  %4s  %3s  %6s  %4s\n",
-                    "Name", "0x10", "0x12", "Pow", "When", "0x18");
+                System.out.format("%-16s  %4s  %4s  %3s  %6s  %4s\n",
+                        "Name", "0x10", "0x12", "Pow", "When", "0x18");
 
-            for (int pointer = 0; pointer < f.length(); pointer += 0x1e) {
-                final Spell spell = Spell.from(data, pointer);
-                if (Objects.isNull(spell)) continue;
-                System.out.format("%-16s  0x%02x  0x%02x  %3d  %6s  0x%02x\n",
-                        FileUtils.reformat(spell.name), spell.unk_10, spell.unk_12, spell.powerCost, spell.when,
-                        spell.unk_18);
+                for (int pointer = 0; pointer < f.length(); pointer += 0x1e) {
+                    final Spell spell = Spell.from(data, pointer);
+                    if (Objects.isNull(spell)) continue;
+                    System.out.format("%-16s  0x%02x  0x%02x  %3d  %6s  0x%02x\n",
+                            FileUtils.reformat(spell.name), spell.unk_10, spell.unk_12, spell.powerCost, spell.when,
+                            spell.unk_18);
+                }
+                System.out.println();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 }

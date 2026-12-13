@@ -1,5 +1,9 @@
 package com.hitchhikerprod.ancients.util;
 
+import java.awt.geom.AffineTransform;
+import java.awt.image.AffineTransformOp;
+import java.awt.image.BufferedImage;
+
 public class FileUtils {
     public static int readWord(byte[] data, int offset) {
         return ((data[offset + 1] & 0xff) << 8) | (data[offset] & 0xff);
@@ -20,5 +24,17 @@ public class FileUtils {
             }
         }
         return formatted.toString();
+    }
+
+    public static BufferedImage scale(final BufferedImage before, final double scale, final int type) {
+        int w = before.getWidth();
+        int h = before.getHeight();
+        int w2 = (int) (w * scale);
+        int h2 = (int) (h * scale);
+        BufferedImage after = new BufferedImage(w2, h2, before.getType());
+        AffineTransform scaleInstance = AffineTransform.getScaleInstance(scale, scale);
+        AffineTransformOp scaleOp = new AffineTransformOp(scaleInstance, type);
+        scaleOp.filter(before, after);
+        return after;
     }
 }
