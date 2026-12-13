@@ -5,10 +5,12 @@ import com.hitchhikerprod.ancients.util.FileUtils;
 public class Player {
     private final String name;
     private final String race;
+    private final Profession profession;
     private final int strength;
     private final int intelligence;
     private final int dexterity;
     private final int constitution;
+    private final int luck;
     private final int healthCur;
     private final int healthMax;
     private final int manaCur;
@@ -19,13 +21,18 @@ public class Player {
     private final int experience;
     private final int dracos;
 
-    private Player(String name, String race, int strength, int intelligence, int dexterity, int constitution, int healthCur, int healthMax, int manaCur, int manaMax, int level, int physicalResist, int magicalResist, int experience, int dracos) {
+    private Player(String name, String race, Profession profession,
+                   int strength, int intelligence, int dexterity, int constitution, int luck,
+                   int healthCur, int healthMax, int manaCur, int manaMax,
+                   int level, int physicalResist, int magicalResist, int experience, int dracos) {
         this.name = name;
         this.race = race;
+        this.profession = profession;
         this.strength = strength;
         this.intelligence = intelligence;
         this.dexterity = dexterity;
         this.constitution = constitution;
+        this.luck = luck;
         this.healthCur = healthCur;
         this.healthMax = healthMax;
         this.manaCur = manaCur;
@@ -50,10 +57,13 @@ public class Player {
             raceBuilder.appendCodePoint(data[offset + 0xa + i]);
         }
 
+        final Profession profession = Profession.ofIndex(FileUtils.readWord(data, offset + 0x016));
+
         final int strength = FileUtils.readWord(data, offset + 0x018);
         final int intelligence = FileUtils.readWord(data, offset + 0x01a);
         final int dexterity = FileUtils.readWord(data, offset + 0x1c);
         final int constitution = FileUtils.readWord(data, offset + 0x1e);
+        final int luck = FileUtils.readWord(data, offset + 0x20);
 
         final int healthCur = FileUtils.readWord(data, offset + 0x22);
         final int healthMax = FileUtils.readWord(data, offset + 0x24);
@@ -70,10 +80,12 @@ public class Player {
         return new Player(
                 nameBuilder.toString(),
                 raceBuilder.toString(),
+                profession,
                 strength,
                 intelligence,
                 dexterity,
                 constitution,
+                luck,
                 healthCur, healthMax,
                 manaCur, manaMax,
                 level,
@@ -85,7 +97,8 @@ public class Player {
 
     @Override
     public String toString() {
-        return "Player[" + this.name + ", " + this.race + ", str=" + strength + ", dex=" + dexterity +
-                ", con=" + constitution + ", int=" + intelligence + "]";
+        return FileUtils.reformat(this.name) + ", " + this.race + " " + this.profession + " " + this.level +
+                ", STR" + strength + " DEX" + dexterity + " CON" + constitution + " INT" + intelligence +
+                " LUK" + luck;
     }
 }

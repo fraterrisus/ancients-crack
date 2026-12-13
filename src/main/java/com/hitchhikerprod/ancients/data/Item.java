@@ -52,7 +52,7 @@ public class Item {
 
         final EnumSet<Profession> usedBy = EnumSet.noneOf(Profession.class);
         if ((unk_0x1e & 0x0001) > 0) usedBy.add(Profession.FIGHTER);
-        if ((unk_0x1e & 0x0002) > 0) usedBy.add(Profession.ROGUE);
+        if ((unk_0x1e & 0x0002) > 0) usedBy.add(Profession.THIEF);
         if ((unk_0x1e & 0x0004) > 0) usedBy.add(Profession.WIZARD);
         if ((unk_0x1e & 0x0008) > 0) usedBy.add(Profession.CLERIC);
 
