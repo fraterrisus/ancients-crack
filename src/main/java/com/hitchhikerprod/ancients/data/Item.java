@@ -119,8 +119,8 @@ public class Item {
                 final Item item = Item.from(data, 0);
                 if (Objects.isNull(item)) continue;
                 System.out.format("%-16s  %2d  %8s  %4d  %2d  0x%04x  0x%02x  %s  %s\n",
-                        item.name, item.count+1, item.type, item.value, item.power, item.portraitId, item.id,
-                        item.slots, item.usedBy);
+                        FileUtils.reformat(item.name), item.count + 1, item.type, item.value, item.power,
+                        item.portraitId, item.id, item.slots, item.usedBy);
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
