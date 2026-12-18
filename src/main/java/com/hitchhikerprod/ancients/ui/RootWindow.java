@@ -56,8 +56,13 @@ public class RootWindow implements IsParent {
         tabs.setSide(Side.TOP);
 
         final Tab prefsTab = new Tab("Preferences", PreferencesPane.getInstance().asNode());
+        prefsTab.setOnSelectionChanged(ev -> {
+            setError("");
+        });
+
         final Tab monstersTab = new Tab("Monsters", MonstersPane.getInstance().asNode());
         monstersTab.setOnSelectionChanged(ev -> {
+            setError("");
             if (monstersTab.isSelected()) MonstersPane.getInstance().refresh();
         });
 
