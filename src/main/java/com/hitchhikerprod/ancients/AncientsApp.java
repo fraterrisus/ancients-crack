@@ -2,6 +2,7 @@ package com.hitchhikerprod.ancients;
 
 import com.hitchhikerprod.ancients.ui.AppPreferences;
 import com.hitchhikerprod.ancients.ui.IsParent;
+import com.hitchhikerprod.ancients.ui.ItemsPane;
 import com.hitchhikerprod.ancients.ui.MonstersPane;
 import com.hitchhikerprod.ancients.ui.RootWindow;
 import com.hitchhikerprod.ancients.ui.SpellsPane;
@@ -39,6 +40,7 @@ public class AncientsApp extends Application {
         AppPreferences.getInstance().gameDataPathProperty().addListener((obs, oVal, nVal) -> {
             MonstersPane.getInstance().needsRefresh();
             SpellsPane.getInstance().needsRefresh();
+            ItemsPane.getInstance().needsRefresh();
         });
 
         this.stage.setTitle("Ancients 1 Editor");

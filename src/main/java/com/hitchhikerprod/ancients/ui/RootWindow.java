@@ -60,6 +60,8 @@ public class RootWindow implements IsParent {
             setError("");
         });
 
+        final Tab partyTab = new Tab("Party", null);
+
         final Tab monstersTab = new Tab("Monsters", MonstersPane.getInstance().asNode());
         monstersTab.setOnSelectionChanged(ev -> {
             setError("");
@@ -72,7 +74,13 @@ public class RootWindow implements IsParent {
             if (spellsTab.isSelected()) SpellsPane.getInstance().refresh();
         });
 
-        tabs.getTabs().addAll(prefsTab, monstersTab, spellsTab);
+        final Tab itemsTab = new Tab("Items", ItemsPane.getInstance().asNode());
+        itemsTab.setOnSelectionChanged(ev -> {
+            setError("");
+            if (itemsTab.isSelected()) ItemsPane.getInstance().refresh();
+        });
+
+        tabs.getTabs().addAll(prefsTab, partyTab, itemsTab, spellsTab, monstersTab);
         return tabs;
     }
 

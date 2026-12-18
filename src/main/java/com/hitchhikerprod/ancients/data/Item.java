@@ -18,10 +18,9 @@ public class Item {
     public final int id;
     public final EnumSet<Profession> usedBy;
     public final EnumSet<Slot> slots;
-    public final int unk_0x1e;
 
     private Item(String name, int count, Type type, int value, int power, int portraitId, int id,
-                 EnumSet<Profession> usedBy, EnumSet<Slot> slots, int unk_0x1e) {
+                 EnumSet<Profession> usedBy, EnumSet<Slot> slots) {
         this.name = name;
         this.count = count;
         this.type = type;
@@ -31,7 +30,6 @@ public class Item {
         this.id = id;
         this.usedBy = usedBy;
         this.slots = slots;
-        this.unk_0x1e = unk_0x1e;
     }
 
     public static Item from(byte[] data, int offset) {
@@ -48,24 +46,24 @@ public class Item {
         final int power = FileUtils.readWord(data, offset + 0x16);
         final int portraitId = FileUtils.readWord(data, offset + 0x18);
         final int id = FileUtils.readWord(data, offset + 0x1c);
-        final int unk_0x1e = FileUtils.readWord(data, offset + 0x1e);
+        final int flags = FileUtils.readWord(data, offset + 0x1e);
 
         final EnumSet<Profession> usedBy = EnumSet.noneOf(Profession.class);
-        if ((unk_0x1e & 0x0001) > 0) usedBy.add(Profession.FIGHTER);
-        if ((unk_0x1e & 0x0002) > 0) usedBy.add(Profession.THIEF);
-        if ((unk_0x1e & 0x0004) > 0) usedBy.add(Profession.WIZARD);
-        if ((unk_0x1e & 0x0008) > 0) usedBy.add(Profession.CLERIC);
+        if ((flags & 0x0001) > 0) usedBy.add(Profession.FIGHTER);
+        if ((flags & 0x0002) > 0) usedBy.add(Profession.THIEF);
+        if ((flags & 0x0004) > 0) usedBy.add(Profession.WIZARD);
+        if ((flags & 0x0008) > 0) usedBy.add(Profession.CLERIC);
 
         final EnumSet<Slot> slots = EnumSet.noneOf(Slot.class);
-        if ((unk_0x1e & 0x0010) > 0) slots.add(Slot.LEFT_HAND);
-        if ((unk_0x1e & 0x0020) > 0) slots.add(Slot.RIGHT_HAND);
-        if ((unk_0x1e & 0x0040) > 0) slots.add(Slot.HEAD);
-        if ((unk_0x1e & 0x0080) > 0) slots.add(Slot.BELT);
-        if ((unk_0x1e & 0x0100) > 0) slots.add(Slot.FEET);
-        if ((unk_0x1e & 0x0200) > 0) slots.add(Slot.BODY);
-        if ((unk_0x1e & 0x0400) > 0) slots.add(Slot.GLOVES);
+        if ((flags & 0x0010) > 0) slots.add(Slot.LEFT_HAND);
+        if ((flags & 0x0020) > 0) slots.add(Slot.RIGHT_HAND);
+        if ((flags & 0x0040) > 0) slots.add(Slot.HEAD);
+        if ((flags & 0x0080) > 0) slots.add(Slot.BELT);
+        if ((flags & 0x0100) > 0) slots.add(Slot.FEET);
+        if ((flags & 0x0200) > 0) slots.add(Slot.BODY);
+        if ((flags & 0x0400) > 0) slots.add(Slot.GLOVES);
 
-        return new Item(nameBuilder.toString(), count, type, value, power, portraitId, id, usedBy, slots, unk_0x1e);
+        return new Item(nameBuilder.toString(), count, type, value, power, portraitId, id, usedBy, slots);
     }
 
     public enum Type {
@@ -101,7 +99,6 @@ public class Item {
                 ", id=" + id +
                 ", usedBy=" + usedBy +
                 ", slots=" + slots +
-                ", unk_0x1e=" + unk_0x1e +
                 ']';
     }
 

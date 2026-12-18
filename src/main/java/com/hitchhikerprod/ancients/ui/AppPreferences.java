@@ -26,7 +26,6 @@ public class AppPreferences {
             if (Objects.isNull(nVal)) onDisk.remove(GAME_DATA_PATH);
             else onDisk.put(GAME_DATA_PATH, nVal);
         });
-        System.out.println("Preferences file: " + onDisk.absolutePath());
     }
 
     public StringProperty gameDataPathProperty() {
