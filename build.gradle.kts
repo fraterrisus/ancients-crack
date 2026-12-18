@@ -21,10 +21,9 @@ java {
 
 application {
     mainModule.set("com.hitchhikerprod.ancients")
-    mainClass.set("com.hitchhikerprod.ancients.HelloApplication")
-    applicationDefaultJvmArgs = listOf(
-        "--enable-native-access=javafx.graphics", // ,javafx.media,javafx.web
-    )}
+    mainClass.set("com.hitchhikerprod.ancients.AncientsApp")
+    applicationDefaultJvmArgs = listOf("--enable-native-access=javafx.graphics")
+}
 
 javafx {
     version = "25"

@@ -1,9 +1,9 @@
 module com.hitchhikerprod.ancients {
     requires javafx.controls;
-    requires javafx.fxml;
+    requires javafx.graphics;
     requires java.desktop;
+    requires java.prefs;
 
-
-    opens com.hitchhikerprod.ancients to javafx.fxml;
     exports com.hitchhikerprod.ancients;
+    exports com.hitchhikerprod.ancients.ui;
 }

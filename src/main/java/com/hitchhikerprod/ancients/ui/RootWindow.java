@@ -1,0 +1,72 @@
+package com.hitchhikerprod.ancients.ui;
+
+import com.hitchhikerprod.ancients.AncientsApp;
+import javafx.geometry.Pos;
+import javafx.geometry.Side;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.*;
+import javafx.scene.layout.BorderPane;
+
+import java.net.URL;
+
+public class RootWindow implements IsParent {
+    private static final RootWindow INSTANCE = new RootWindow();
+
+    public static RootWindow getInstance() {
+        return INSTANCE;
+    }
+
+    private final BorderPane root;
+    private AncientsApp app;
+    private Label status = new Label();
+
+    private RootWindow() {
+        root = new BorderPane();
+        //root.setTop(buildMenuBar());
+        root.setCenter(buildTabPane());
+        root.setBottom(buildStatusBar());
+        BorderPane.setAlignment(root, Pos.TOP_LEFT);
+    }
+
+    @Override
+    public Parent asParent() {
+        return root;
+    }
+
+    @Override
+    public void setApp(AncientsApp app) {
+        this.app = app;
+        PreferencesPane.getInstance().setApp(app);
+        MonstersPane.getInstance().setApp(app);
+    }
+
+    @Override
+    public void setStylesheets(URL url) {
+        this.root.getStylesheets().add(url.toExternalForm());
+    }
+
+    public void setError(String msg) {
+        this.status.setText(msg);
+    }
+
+    private Node buildTabPane() {
+        final TabPane tabs = new TabPane();
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        tabs.setSide(Side.TOP);
+
+        final Tab prefsTab = new Tab("Preferences", PreferencesPane.getInstance().asNode());
+        final Tab monstersTab = new Tab("Monsters", MonstersPane.getInstance().asNode());
+        monstersTab.setOnSelectionChanged(ev -> {
+            if (monstersTab.isSelected()) MonstersPane.getInstance().refresh();
+        });
+
+        tabs.getTabs().addAll(prefsTab, monstersTab);
+        return tabs;
+    }
+
+    private Node buildStatusBar() {
+        this.status = new Label();
+        return this.status;
+    }
+}
