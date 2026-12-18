@@ -7,92 +7,37 @@ import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.ObservableList;
-import javafx.scene.Node;
+import javafx.concurrent.Task;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
-import java.util.Objects;
-import java.util.concurrent.ExecutionException;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class SpellsPane {
-    private static final SpellsPane INSTANCE = new SpellsPane();
-
-    public static SpellsPane getInstance() {
-        return INSTANCE;
-    }
-
-    private final ScrollPane root;
-    private final VBox tableBox;
-    private final Label loadingLabel;
+public class SpellsPane extends AbstractPane<List<List<Spell>>> {
     private TableView<Spell> priestTable;
     private TableView<Spell> wizardTable;
-    private AncientsApp app;
-    private boolean needsRefresh;
 
-    private SpellsPane() {
-        this.tableBox = buildTables();
-
-        this.loadingLabel = new Label("Loading...");
-
-        this.root = new ScrollPane(this.tableBox);
-        this.root.setFitToWidth(true);
-        this.root.setFitToHeight(true);
-
-        this.needsRefresh = true;
+    public SpellsPane(AncientsApp app) {
+        super(app);
     }
 
-    public Node asNode() {
-        return root;
+    @Override
+    protected Task<List<List<Spell>>> getTask(String path) {
+        return new LoadSpellDataTask(path);
     }
 
-    public void setApp(AncientsApp app) {
-        this.app = app;
+    @Override
+    protected void loadData(List<List<Spell>> data) {
+        this.priestTable.getItems().setAll(data.getFirst());
+        this.wizardTable.getItems().setAll(data.getLast());
     }
 
-    public void needsRefresh() {
-        this.needsRefresh = true;
-    }
-
-    public void refresh() {
-        if (!this.needsRefresh) return;
-
-        this.root.setContent(this.loadingLabel);
-
-        final String gameDataPath = AppPreferences.getInstance().gameDataPathProperty().get();
-        if (Objects.isNull(gameDataPath)) {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Game Data Path has not been set.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-            return;
-        }
-
-        final LoadSpellDataTask task = new LoadSpellDataTask(gameDataPath);
-        task.setOnSucceeded((_) -> {
-            try {
-                final List<List<Spell>> classes = task.get();
-                this.priestTable.getItems().setAll(classes.getFirst());
-                this.wizardTable.getItems().setAll(classes.getLast());
-                this.needsRefresh = false;
-                this.root.setContent(this.tableBox);
-            } catch (InterruptedException | ExecutionException e) {
-                RootWindow.getInstance().setError("Loading spell data failed.");
-            }
-        });
-        task.setOnFailed((_) -> {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Loading spell data failed.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-        });
-        Thread.ofVirtual().start(task);
-    }
-
-    private VBox buildTables() {
+    @Override
+    protected Parent build() {
         final Label priestLabel = new Label("Priest Spells");
         this.priestTable = new TableView<>();
         final Label wizardLabel = new Label("Wizard Spells");

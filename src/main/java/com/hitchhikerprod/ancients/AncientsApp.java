@@ -17,6 +17,7 @@ public class AncientsApp extends Application {
 
     private Stage stage;
     private Scene scene;
+    private RootWindow root;
 
     @Override
     public void start(Stage stage) {
@@ -27,10 +28,9 @@ public class AncientsApp extends Application {
             throw new RuntimeException("Can't load styles file");
         }
 
-        final RootWindow root = RootWindow.getInstance();
-        root.setApp(this);
-        root.setStylesheets(cssUrl);
-        this.scene = new Scene(root.asParent());
+        this.root = new RootWindow(this);
+        this.root.setStylesheets(cssUrl);
+        this.scene = new Scene(this.root.asParent());
 
         AppPreferences.getInstance().gameDataPathProperty().addListener((obs, oVal, nVal) -> root.needsRefresh());
 
@@ -47,6 +47,10 @@ public class AncientsApp extends Application {
 
     public void stop() {
         Platform.exit();
+    }
+
+    public void setError(String msg) {
+        this.root.setError(msg);
     }
 
     public String runOpenFileDialog(String header, String oldPath) {

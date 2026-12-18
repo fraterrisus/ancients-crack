@@ -8,84 +8,32 @@ import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 
-import java.util.Objects;
-import java.util.concurrent.ExecutionException;
+import java.util.List;
 
-public class MonstersPane {
-    private static final MonstersPane INSTANCE = new MonstersPane();
+public class MonstersPane extends AbstractPane<List<Monster>> {
+    private TableView<Monster> table;
 
-    public static MonstersPane getInstance() {
-        return INSTANCE;
+    public MonstersPane(AncientsApp app) {
+        super(app);
     }
 
-    private final ScrollPane root;
-    private final Label loadingLabel;
-    private final TableView<Monster> table;
-    private AncientsApp app;
-    private boolean needsRefresh;
-
-    private MonstersPane() {
-        this.table = buildTable();
-
-        this.loadingLabel = new Label("Loading...");
-
-        this.root = new ScrollPane(this.table);
-        this.root.setFitToWidth(true);
-        this.root.setFitToHeight(true);
-
-        this.needsRefresh = true;
+    @Override
+    protected Task<List<Monster>> getTask(String path) {
+        return new LoadMonsterDataTask(path);
     }
 
-    public Node asNode() {
-        return root;
+    @Override
+    protected void loadData(List<Monster> monsters) {
+        this.table.getItems().setAll(monsters);
     }
 
-    public void setApp(AncientsApp app) {
-        this.app = app;
-    }
-
-    public void needsRefresh() {
-        this.needsRefresh = true;
-    }
-
-    public void refresh() {
-        if (!this.needsRefresh) return;
-
-        this.root.setContent(this.loadingLabel);
-
-        final String gameDataPath = AppPreferences.getInstance().gameDataPathProperty().get();
-        if (Objects.isNull(gameDataPath)) {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Game Data Path has not been set.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-            return;
-        }
-
-        final LoadMonsterDataTask task = new LoadMonsterDataTask(gameDataPath);
-        task.setOnSucceeded((_) -> {
-            try {
-                this.table.getItems().setAll(task.get());
-                this.needsRefresh = false;
-                this.root.setContent(this.table);
-            } catch (InterruptedException | ExecutionException e) {
-                RootWindow.getInstance().setError("Loading monster data failed.");
-            }
-        });
-        task.setOnFailed((_) -> {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Loading monster data failed.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-        });
-        Thread.ofVirtual().start(task);
-    }
-
-    private TableView<Monster> buildTable() {
+    @Override
+    protected Parent build() {
         final TableView<Monster> table = new TableView<>();
 
         final ObservableList<TableColumn<Monster, ?>> columns = table.getColumns();
@@ -184,7 +132,8 @@ public class MonstersPane {
         unk28Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_28));
         unk28Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk28Col);
-        
+
+        this.table = table;
         return table;
     }
 

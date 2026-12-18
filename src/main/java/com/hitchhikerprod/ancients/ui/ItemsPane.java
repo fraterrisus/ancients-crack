@@ -7,98 +7,35 @@ import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.ObservableList;
-import javafx.scene.Node;
+import javafx.concurrent.Task;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 
-import java.util.Objects;
-import java.util.concurrent.ExecutionException;
+import java.util.List;
 import java.util.stream.Collectors;
 
-public class ItemsPane {
-    private static final ItemsPane INSTANCE = new ItemsPane();
+public class ItemsPane extends AbstractPane<List<Item>> {
+    private TableView<Item> table;
 
-    public static ItemsPane getInstance() {
-        return INSTANCE;
+    public ItemsPane(AncientsApp app) {
+        super(app);
     }
 
-    private final ScrollPane root;
-    private final Label loadingLabel;
-    private final TableView<Item> table;
-    private AncientsApp app;
-    private boolean needsRefresh;
-
-    private ItemsPane() {
-        this.table = buildTable();
-
-        this.loadingLabel = new Label("Loading...");
-
-        this.root = new ScrollPane(this.table);
-        this.root.setFitToWidth(true);
-        this.root.setFitToHeight(true);
-
-        this.needsRefresh = true;
+    @Override
+    protected Task<List<Item>> getTask(String path) {
+        return new LoadItemDataTask(path);
     }
 
-    public Node asNode() {
-        return root;
+    @Override
+    protected void loadData(List<Item> data) {
+        this.table.getItems().setAll(data);
     }
 
-    public void setApp(AncientsApp app) {
-        this.app = app;
-    }
-
-    public void needsRefresh() {
-        this.needsRefresh = true;
-    }
-
-    public void refresh() {
-        if (!this.needsRefresh) return;
-
-        this.root.setContent(this.loadingLabel);
-
-        final String gameDataPath = AppPreferences.getInstance().gameDataPathProperty().get();
-        if (Objects.isNull(gameDataPath)) {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Game Data Path has not been set.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-            return;
-        }
-
-        final LoadItemDataTask task = new LoadItemDataTask(gameDataPath);
-        task.setOnSucceeded((_) -> {
-            try {
-                this.table.getItems().setAll(task.get());
-                this.needsRefresh = false;
-                this.root.setContent(this.table);
-            } catch (InterruptedException | ExecutionException e) {
-                RootWindow.getInstance().setError("Loading Item data failed.");
-            }
-        });
-        task.setOnFailed((_) -> {
-            final Alert alert = new Alert(Alert.AlertType.ERROR, "Loading Item data failed.");
-            RootWindow.getInstance().setError("Failed.");
-            this.root.setContent(null);
-            alert.showAndWait();
-        });
-        Thread.ofVirtual().start(task);
-    }
-
-    private TableView<Item> buildTable() {
+    @Override
+    protected Parent build() {
         final TableView<Item> table = new TableView<>();
 
         final ObservableList<TableColumn<Item, ?>> columns = table.getColumns();
-
-        //    public final String name;
-        //    public final int count;
-        //    public final Type type;
-        //    public final int value;
-        //    public final int power;
-        //    public final int portraitId;
-        //    public final int id;
-        //    public final EnumSet<Profession> usedBy;
-        //    public final EnumSet<Slot> slots;
-        //    public final int unk_0x1e;
 
         final TableColumn<Item, Integer> valueCol = new TableColumn<>();
         final Label valueLabel = new Label("Value");
@@ -154,6 +91,7 @@ public class ItemsPane {
         usedByCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(usedByCol);
 
+        this.table = table;
         return table;
     }
 }

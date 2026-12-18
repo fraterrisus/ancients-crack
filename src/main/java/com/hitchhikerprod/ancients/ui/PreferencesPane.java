@@ -14,31 +14,27 @@ import java.io.File;
 import java.io.InputStream;
 import java.util.Objects;
 
-public class PreferencesPane implements IsNode {
-    private static final PreferencesPane INSTANCE = new PreferencesPane();
+public class PreferencesPane {
+    protected final ScrollPane root;
+    protected final Node tableView;
+    protected final AncientsApp app;
 
-    public static PreferencesPane getInstance() {
-        return INSTANCE;
-    }
-
-    private final Parent root;
-    private AncientsApp app;
-
-    private PreferencesPane() {
-        this.root = build();
-    }
-
-    @Override
-    public Node asNode() {
-        return root;
-    }
-
-    @Override
-    public void setApp(AncientsApp app) {
+    public PreferencesPane(AncientsApp app) {
         this.app = app;
+
+        this.tableView = build();
+
+        final ScrollPane scroll = new ScrollPane(this.tableView);
+        scroll.setFitToWidth(true);
+        scroll.setFitToHeight(true);
+        this.root = scroll;
     }
 
-    private Parent build() {
+    public Node asNode() {
+        return this.root;
+    }
+
+    protected Parent build() {
         final StringProperty gameDataPathProperty = AppPreferences.getInstance().gameDataPathProperty();
 
         final GridPane grid = new GridPane();
@@ -59,11 +55,7 @@ public class PreferencesPane implements IsNode {
 
         grid.addRow(0, gameDataPathLabel, gameDataPathBox);
 
-        final ScrollPane scroll = new ScrollPane(grid);
-        scroll.setFitToWidth(true);
-        scroll.setFitToHeight(true);
-
-        return scroll;
+        return grid;
     }
 
     private void runFileChooser(StringProperty prop) {

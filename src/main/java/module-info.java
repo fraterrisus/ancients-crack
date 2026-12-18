@@ -5,5 +5,7 @@ module com.hitchhikerprod.ancients {
     requires java.prefs;
 
     exports com.hitchhikerprod.ancients;
+    exports com.hitchhikerprod.ancients.data;
+    exports com.hitchhikerprod.ancients.tasks;
     exports com.hitchhikerprod.ancients.ui;
 }
