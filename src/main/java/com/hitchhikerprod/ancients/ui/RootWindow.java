@@ -66,7 +66,13 @@ public class RootWindow implements IsParent {
             if (monstersTab.isSelected()) MonstersPane.getInstance().refresh();
         });
 
-        tabs.getTabs().addAll(prefsTab, monstersTab);
+        final Tab spellsTab = new Tab("Spells", SpellsPane.getInstance().asNode());
+        spellsTab.setOnSelectionChanged(ev -> {
+            setError("");
+            if (spellsTab.isSelected()) SpellsPane.getInstance().refresh();
+        });
+
+        tabs.getTabs().addAll(prefsTab, monstersTab, spellsTab);
         return tabs;
     }
 

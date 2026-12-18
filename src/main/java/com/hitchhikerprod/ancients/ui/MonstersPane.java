@@ -24,16 +24,16 @@ public class MonstersPane implements IsNode {
 
     private final ScrollPane root;
     private final Label loadingLabel;
-    private final TableView<Monster> monsterTable;
+    private final TableView<Monster> table;
     private AncientsApp app;
     private boolean needsRefresh;
 
     private MonstersPane() {
-        this.monsterTable = buildTable();
+        this.table = buildTable();
 
         this.loadingLabel = new Label("Loading...");
 
-        this.root = new ScrollPane(this.monsterTable);
+        this.root = new ScrollPane(this.table);
         this.root.setFitToWidth(true);
         this.root.setFitToHeight(true);
 
@@ -71,9 +71,9 @@ public class MonstersPane implements IsNode {
         final LoadMonsterDataTask task = new LoadMonsterDataTask(gameDataPath);
         task.setOnSucceeded((_) -> {
             try {
-                this.monsterTable.getItems().setAll(task.get());
+                this.table.getItems().setAll(task.get());
                 this.needsRefresh = false;
-                this.root.setContent(this.monsterTable);
+                this.root.setContent(this.table);
             } catch (InterruptedException | ExecutionException e) {
                 RootWindow.getInstance().setError("Loading monster data failed.");
             }
@@ -94,6 +94,7 @@ public class MonstersPane implements IsNode {
 
         final TableColumn<Monster, String> nameCol = new TableColumn<>("Name");
         nameCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(FileUtils.reformat(cell.getValue().name)));
+        nameCol.setPrefWidth(150);
         columns.add(nameCol);
 
         final TableColumn<Monster, Integer> groupCol = new TableColumn<>();
@@ -101,7 +102,7 @@ public class MonstersPane implements IsNode {
         groupLabel.setTooltip(new Tooltip("Maximum size of group"));
         groupCol.setGraphic(groupLabel);
         groupCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().maxGroup));
-        groupCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        groupCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(groupCol);
 
         final TableColumn<Monster, Integer> hitDiceCol = new TableColumn<>();
@@ -109,7 +110,7 @@ public class MonstersPane implements IsNode {
         hitDiceLabel.setTooltip(new Tooltip("Hit Dice: number of d8 to roll to generate Hit Points"));
         hitDiceCol.setGraphic(hitDiceLabel);
         hitDiceCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().hitDice));
-        hitDiceCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        hitDiceCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(hitDiceCol);
 
         final TableColumn<Monster, Integer> attacksCol = new TableColumn<>();
@@ -117,7 +118,7 @@ public class MonstersPane implements IsNode {
         attacksLabel.setTooltip(new Tooltip("Number of attacks per round"));
         attacksCol.setGraphic(attacksLabel);
         attacksCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().attacksPerRound));
-        attacksCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        attacksCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(attacksCol);
 
         final TableColumn<Monster, Integer> damageCol = new TableColumn<>();
@@ -125,7 +126,7 @@ public class MonstersPane implements IsNode {
         damageLabel.setTooltip(new Tooltip("Maximum damage per attack"));
         damageCol.setGraphic(damageLabel);
         damageCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().maxDamage));
-        damageCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        damageCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(damageCol);
 
         final TableColumn<Monster, Boolean> specialCol = new TableColumn<>();
@@ -148,42 +149,42 @@ public class MonstersPane implements IsNode {
         expLabel.setTooltip(new Tooltip("Divided four ways"));
         expCol.setGraphic(expLabel);
         expCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(2 * cell.getValue().experience));
-        expCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        expCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(expCol);
 
         final TableColumn<Monster, Integer> unk14Col = new TableColumn<>("0x14");
         unk14Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_14));
-        unk14Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk14Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk14Col);
 
         final TableColumn<Monster, Integer> unk16Col = new TableColumn<>("0x16");
         unk16Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_16));
-        unk16Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk16Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk16Col);
 
         final TableColumn<Monster, Integer> unk18Col = new TableColumn<>("0x18");
         unk18Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_18));
-        unk18Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk18Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk18Col);
 
         final TableColumn<Monster, Integer> unk1eCol = new TableColumn<>("0x1e");
         unk1eCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_1e));
-        unk1eCol.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk1eCol.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk1eCol);
 
         final TableColumn<Monster, Integer> unk24Col = new TableColumn<>("0x24");
         unk24Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_24));
-        unk24Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk24Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk24Col);
 
         final TableColumn<Monster, Integer> unk26Col = new TableColumn<>("0x26");
         unk26Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_26));
-        unk26Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk26Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk26Col);
 
         final TableColumn<Monster, Integer> unk28Col = new TableColumn<>("0x28");
         unk28Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_28));
-        unk28Col.setCellFactory(CellFactories.CENTERING_INTEGER_CELL_FACTORY);
+        unk28Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk28Col);
         
         return table;
