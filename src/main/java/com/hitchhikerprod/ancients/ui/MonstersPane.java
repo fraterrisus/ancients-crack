@@ -15,7 +15,7 @@ import javafx.scene.control.*;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 
-public class MonstersPane implements IsNode {
+public class MonstersPane {
     private static final MonstersPane INSTANCE = new MonstersPane();
 
     public static MonstersPane getInstance() {
@@ -40,12 +40,10 @@ public class MonstersPane implements IsNode {
         this.needsRefresh = true;
     }
 
-    @Override
     public Node asNode() {
         return root;
     }
 
-    @Override
     public void setApp(AncientsApp app) {
         this.app = app;
     }

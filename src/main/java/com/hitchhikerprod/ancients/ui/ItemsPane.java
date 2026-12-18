@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
-public class ItemsPane implements IsNode {
+public class ItemsPane {
     private static final ItemsPane INSTANCE = new ItemsPane();
 
     public static ItemsPane getInstance() {
@@ -39,12 +39,10 @@ public class ItemsPane implements IsNode {
         this.needsRefresh = true;
     }
 
-    @Override
     public Node asNode() {
         return root;
     }
 
-    @Override
     public void setApp(AncientsApp app) {
         this.app = app;
     }

@@ -18,7 +18,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public class SpellsPane implements IsNode {
+public class SpellsPane {
     private static final SpellsPane INSTANCE = new SpellsPane();
 
     public static SpellsPane getInstance() {
@@ -45,12 +45,10 @@ public class SpellsPane implements IsNode {
         this.needsRefresh = true;
     }
 
-    @Override
     public Node asNode() {
         return root;
     }
 
-    @Override
     public void setApp(AncientsApp app) {
         this.app = app;
     }

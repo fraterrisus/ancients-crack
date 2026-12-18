@@ -10,7 +10,7 @@ import javafx.scene.layout.BorderPane;
 
 import java.net.URL;
 
-public class RootWindow implements IsParent {
+public class RootWindow {
     private static final RootWindow INSTANCE = new RootWindow();
 
     public static RootWindow getInstance() {
@@ -29,25 +29,28 @@ public class RootWindow implements IsParent {
         BorderPane.setAlignment(root, Pos.TOP_LEFT);
     }
 
-    @Override
     public Parent asParent() {
         return root;
     }
 
-    @Override
     public void setApp(AncientsApp app) {
         this.app = app;
         PreferencesPane.getInstance().setApp(app);
         MonstersPane.getInstance().setApp(app);
     }
 
-    @Override
     public void setStylesheets(URL url) {
         this.root.getStylesheets().add(url.toExternalForm());
     }
 
     public void setError(String msg) {
         this.status.setText(msg);
+    }
+
+    public void needsRefresh() {
+        MonstersPane.getInstance().needsRefresh();
+        SpellsPane.getInstance().needsRefresh();
+        ItemsPane.getInstance().needsRefresh();
     }
 
     private Node buildTabPane() {
