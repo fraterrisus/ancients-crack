@@ -49,6 +49,7 @@ public class RootWindow {
     }
 
     private static final Map<String, Class<? extends AbstractPane<?>>> TABS = Map.of(
+            "Party", PartyPane.class,
             "Monsters", MonstersPane.class,
             "Spells", SpellsPane.class,
             "Items", ItemsPane.class
@@ -61,13 +62,8 @@ public class RootWindow {
         final ObservableList<Tab> tabs = tabPane.getTabs();
 
         final Tab prefsTab = new Tab("Preferences", new PreferencesPane(app).asNode());
-        prefsTab.setOnSelectionChanged(ev -> {
-            setError("");
-        });
+        prefsTab.setOnSelectionChanged(ev -> setError(""));
         tabs.add(prefsTab);
-
-        final Tab partyTab = new Tab("Party", null);
-        tabs.add(partyTab);
 
         for (var entry : TABS.entrySet()) {
             try {

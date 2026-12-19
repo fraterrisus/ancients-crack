@@ -1,6 +1,8 @@
 package com.hitchhikerprod.ancients.data;
 
 import com.hitchhikerprod.ancients.util.FileUtils;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.property.StringProperty;
 
 public class Player {
     private final String name;
@@ -42,6 +44,10 @@ public class Player {
         this.magicalResist = magicalResist;
         this.experience = experience;
         this.dracos = dracos;
+    }
+
+    public StringProperty nameProperty() {
+        return new ReadOnlyStringWrapper(this.name);
     }
 
     public static Player from(byte[] data, int offset) {
