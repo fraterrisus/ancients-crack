@@ -6,6 +6,7 @@ import com.hitchhikerprod.ancients.data.Player;
 import com.hitchhikerprod.ancients.data.Profession;
 import com.hitchhikerprod.ancients.data.SaveGame;
 import com.hitchhikerprod.ancients.tasks.LoadSaveGameTask;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import com.hitchhikerprod.ancients.util.Clipboard;
 import com.hitchhikerprod.ancients.util.Clippable;
 import com.hitchhikerprod.ancients.util.EnumFormat;
@@ -22,6 +23,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
 
+import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -134,6 +137,20 @@ public class PartyPane extends AbstractPane<SaveGame> {
         facings.forEach(mi -> mi.setOnAction(ev -> facingMB.setText(mi.getText())));
         facingMB.getItems().addAll(facings);
         grid.addRow(2, facingLabel, facingMB);
+
+        final Button saveButton = new Button();
+        final Label saveLabel = new Label("Write party to disk");
+        saveLabel.setTooltip(new Tooltip("SAVEGAME.DTA.out"));
+        saveButton.setGraphic(saveLabel);
+        saveButton.setOnAction((_) -> {
+            final String path = AppPreferences.getInstance().gameDataPathProperty().get();
+            try (final RandomAccessFile f = new RandomAccessFile(path + "/SAVEGAME.DTA.out", "rw")) {
+                this.data.export(f);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        });
+        grid.add(saveButton, 1, 4);
 
         this.locationFields = new LocationFields(levelTF, xTF, yTF, facingMB);
 
@@ -427,10 +444,13 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
     private record LocationFields(TextField level, TextField x, TextField y, MenuButton facing) {
         public void bind(SaveGame data) {
+            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
+            integerFormat.setGroupingUsed(false);
+
             facing.textProperty().bindBidirectional(data.facingProperty(), EnumFormat.getInstance(SaveGame.Facing.class));
-            x.textProperty().bindBidirectional(data.xProperty(), NumberFormat.getIntegerInstance());
-            y.textProperty().bindBidirectional(data.yProperty(), NumberFormat.getIntegerInstance());
-            level.textProperty().bindBidirectional(data.dungeonLevelProperty(), NumberFormat.getIntegerInstance());
+            x.textProperty().bindBidirectional(data.xProperty(), integerFormat);
+            y.textProperty().bindBidirectional(data.yProperty(), integerFormat);
+            level.textProperty().bindBidirectional(data.dungeonLevelProperty(), integerFormat);
         }
 
         public void unbind(SaveGame data) {
@@ -460,25 +480,28 @@ public class PartyPane extends AbstractPane<SaveGame> {
                                 TextField phyResist, TextField magResist, TextField experience, TextField dracos,
                                 List<Button> inventoryButtons, List<Button> equipmentButtons) {
         public void bind(Player player) {
+            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
+            integerFormat.setGroupingUsed(false);
+
             name.textProperty().bindBidirectional(player.nameProperty(), capitalizer);
             race.textProperty().bindBidirectional(player.raceProperty(), capitalizer);
             profession.textProperty().bindBidirectional(player.professionProperty(), EnumFormat.getInstance(Profession.class));
-            level.textProperty().bindBidirectional(player.levelProperty(), NumberFormat.getIntegerInstance());
-            strength.textProperty().bindBidirectional(player.strengthProperty(), NumberFormat.getIntegerInstance());
-            intelligence.textProperty().bindBidirectional(player.intelligenceProperty(), NumberFormat.getIntegerInstance());
-            dexterity.textProperty().bindBidirectional(player.dexterityProperty(), NumberFormat.getIntegerInstance());
-            constitution.textProperty().bindBidirectional(player.constitutionProperty(), NumberFormat.getIntegerInstance());
-            luck.textProperty().bindBidirectional(player.luckProperty(), NumberFormat.getIntegerInstance());
+            level.textProperty().bindBidirectional(player.levelProperty(), integerFormat);
+            strength.textProperty().bindBidirectional(player.strengthProperty(), integerFormat);
+            intelligence.textProperty().bindBidirectional(player.intelligenceProperty(), integerFormat);
+            dexterity.textProperty().bindBidirectional(player.dexterityProperty(), integerFormat);
+            constitution.textProperty().bindBidirectional(player.constitutionProperty(), integerFormat);
+            luck.textProperty().bindBidirectional(player.luckProperty(), integerFormat);
             final var healthProperties = player.healthProperties();
-            healthCur.textProperty().bindBidirectional(healthProperties.getKey(), NumberFormat.getIntegerInstance());
-            healthMax.textProperty().bindBidirectional(healthProperties.getValue(), NumberFormat.getIntegerInstance());
+            healthCur.textProperty().bindBidirectional(healthProperties.getKey(), integerFormat);
+            healthMax.textProperty().bindBidirectional(healthProperties.getValue(), integerFormat);
             final var manaProperties = player.manaProperties();
-            manaCur.textProperty().bindBidirectional(manaProperties.getKey(), NumberFormat.getIntegerInstance());
-            manaMax.textProperty().bindBidirectional(manaProperties.getValue(), NumberFormat.getIntegerInstance());
-            phyResist.textProperty().bindBidirectional(player.physicalResistProperty(), NumberFormat.getIntegerInstance());
-            magResist.textProperty().bindBidirectional(player.magicalResistProperty(), NumberFormat.getIntegerInstance());
-            experience.textProperty().bindBidirectional(player.experienceProperty(), NumberFormat.getIntegerInstance());
-            dracos.textProperty().bindBidirectional(player.dracosProperty(), NumberFormat.getIntegerInstance());
+            manaCur.textProperty().bindBidirectional(manaProperties.getKey(), integerFormat);
+            manaMax.textProperty().bindBidirectional(manaProperties.getValue(), integerFormat);
+            phyResist.textProperty().bindBidirectional(player.physicalResistProperty(), integerFormat);
+            magResist.textProperty().bindBidirectional(player.magicalResistProperty(), integerFormat);
+            experience.textProperty().bindBidirectional(player.experienceProperty(), integerFormat);
+            dracos.textProperty().bindBidirectional(player.dracosProperty(), integerFormat);
 
             final ObservableList<Item> inventory = player.inventory();
             for (int i = 0; i < 12; i++) {
@@ -559,14 +582,17 @@ public class PartyPane extends AbstractPane<SaveGame> {
         private Item boundItem;
 
         public void bind(Player player, String slot, Item item) {
+            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
+            integerFormat.setGroupingUsed(false);
+
             this.boundItem = item;
             this.playerName.setText(FileUtils.reformat(player.nameProperty().get()));
             this.slotName.setText(slot);
-            this.value.textProperty().bindBidirectional(item.valueProperty(), NumberFormat.getIntegerInstance());
+            this.value.textProperty().bindBidirectional(item.valueProperty(), integerFormat);
             this.name.textProperty().bindBidirectional(item.nameProperty(), capitalizer);
             Bindings.bindBidirectional(this.count.textProperty(), item.countProperty(), minusOne);
             this.type.textProperty().bindBidirectional(item.typeProperty(), EnumFormat.getInstance(Item.Type.class));
-            this.power.textProperty().bindBidirectional(item.powerProperty(), NumberFormat.getIntegerInstance());
+            this.power.textProperty().bindBidirectional(item.powerProperty(), integerFormat);
         }
 
         public void unbind() {

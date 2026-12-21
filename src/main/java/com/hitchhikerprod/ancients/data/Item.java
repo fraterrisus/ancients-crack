@@ -171,6 +171,7 @@ public class Item implements Clippable {
             outBytes[0x10] = (byte) (this.count.get() & 0xff);
             outBytes[0x12] = (byte) (this.type.get().index() & 0xff);
             outBytes[0x14] = (byte) (this.value.get() & 0xff);
+            outBytes[0x15] = (byte) ((this.value.get() >> 8) & 0xff);
             outBytes[0x16] = (byte) (this.power.get() & 0xff);
             outBytes[0x18] = (byte) (this.portraitId.get() & 0xff);
             outBytes[0x19] = (byte) ((this.portraitId.get() >> 8) & 0xff);
