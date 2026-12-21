@@ -47,7 +47,6 @@ public class ItemsPane extends AbstractPane<List<Item>> {
 
         final TableColumn<Item, String> nameCol = new TableColumn<>("Name");
         nameCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(FileUtils.reformat(cell.getValue().name)));
-        nameCol.setPrefWidth(150);
         columns.add(nameCol);
 
         final TableColumn<Item, Integer> countCol = new TableColumn<>();

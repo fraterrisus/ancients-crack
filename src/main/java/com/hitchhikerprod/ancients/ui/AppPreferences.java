@@ -18,6 +18,9 @@ public class AppPreferences {
     private static final String GAME_DATA_PATH = "file.data";
     private final StringProperty gameDataPath = new SimpleStringProperty();
 
+    private static final String UI_SIZE_PATH = "ui.size";
+    private final StringProperty uiSize = new SimpleStringProperty();
+
     private final Preferences onDisk = Preferences.userRoot().node(NODE_NAME);
 
     private AppPreferences() {
@@ -26,20 +29,19 @@ public class AppPreferences {
             if (Objects.isNull(nVal)) onDisk.remove(GAME_DATA_PATH);
             else onDisk.put(GAME_DATA_PATH, nVal);
         });
+
+        uiSize.set(onDisk.get(UI_SIZE_PATH, "small"));
+        uiSize.addListener((obs, oVal, nVal) -> {
+            if (Objects.isNull(nVal)) onDisk.remove(UI_SIZE_PATH);
+            else onDisk.put(UI_SIZE_PATH, nVal);
+        });
     }
 
     public StringProperty gameDataPathProperty() {
         return gameDataPath;
     }
 
-    public record Frozen(
-            String gameDataPath
-    ) {
-    }
-
-    public static Frozen getFrozen() {
-        return new Frozen(
-                INSTANCE.gameDataPath.get()
-        );
+    public StringProperty uiSizeProperty() {
+        return uiSize;
     }
 }

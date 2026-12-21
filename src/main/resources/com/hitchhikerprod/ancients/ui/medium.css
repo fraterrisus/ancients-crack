@@ -1,0 +1,7 @@
+* {
+    -fx-font-size: 125%;
+}
+
+#status-pane .label {
+    -fx-padding: 7px;
+}

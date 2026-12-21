@@ -8,6 +8,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 
 import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
@@ -57,11 +58,14 @@ public class RootWindow {
 
     private Node buildTabPane() {
         final TabPane tabPane = new TabPane();
+        tabPane.setId("tab-pane");
         tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         tabPane.setSide(Side.TOP);
         final ObservableList<Tab> tabs = tabPane.getTabs();
 
-        final Tab prefsTab = new Tab("Preferences", new PreferencesPane(app).asNode());
+        final Node prefsPane = new PreferencesPane(app).asNode();
+        prefsPane.setId("preferences-pane");
+        final Tab prefsTab = new Tab("Preferences", prefsPane);
         prefsTab.setOnSelectionChanged(ev -> setError(""));
         tabs.add(prefsTab);
 
@@ -70,7 +74,9 @@ public class RootWindow {
                 final AbstractPane<?> pane = entry.getValue()
                         .getDeclaredConstructor(AncientsApp.class)
                         .newInstance(app);
-                final Tab tab = new Tab(entry.getKey(), pane.asNode());
+                final Node node = pane.asNode();
+                node.setId(entry.getKey().toLowerCase() + "-pane");
+                final Tab tab = new Tab(entry.getKey(), node);
                 tab.setOnSelectionChanged((_) -> {
                     setError("");
                     if (tab.isSelected()) pane.refresh();
@@ -88,6 +94,9 @@ public class RootWindow {
 
     private Node buildStatusBar() {
         this.status = new Label();
-        return this.status;
+
+        final HBox statusBar = new HBox(this.status);
+        statusBar.setId("status-pane");
+        return statusBar;
     }
 }

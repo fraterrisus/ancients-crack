@@ -2,6 +2,7 @@ package com.hitchhikerprod.ancients.ui;
 
 import com.hitchhikerprod.ancients.AncientsApp;
 import javafx.beans.property.StringProperty;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
@@ -12,9 +13,13 @@ import javafx.scene.layout.HBox;
 
 import java.io.File;
 import java.io.InputStream;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 public class PreferencesPane {
+    private static final String PREF_LABEL = "pref-label";
+
     protected final ScrollPane root;
     protected final Node tableView;
     protected final AncientsApp app;
@@ -35,11 +40,27 @@ public class PreferencesPane {
     }
 
     protected Parent build() {
-        final StringProperty gameDataPathProperty = AppPreferences.getInstance().gameDataPathProperty();
+        final AppPreferences prefs = AppPreferences.getInstance();
+        final StringProperty gameDataPathProperty = prefs.gameDataPathProperty();
+        final StringProperty uiSizeProperty = prefs.uiSizeProperty();
 
         final GridPane grid = new GridPane();
+        grid.getStyleClass().add("grid-pane");
+        int row = 0;
+
+        final Label sizeLabel = new Label("Interface size");
+        sizeLabel.getStyleClass().add(PREF_LABEL);
+
+        final MenuButton sizeMB = new MenuButton();
+        final List<MenuItem> sizes = Stream.of("small", "medium", "large").map(MenuItem::new).toList();
+        sizes.forEach(mi -> mi.setOnAction(ev -> sizeMB.setText(mi.getText())));
+        sizeMB.getItems().addAll(sizes);
+        sizeMB.textProperty().bindBidirectional(uiSizeProperty);
+        final HBox sizeBox = new HBox(sizeMB);
+        grid.addRow(row++, sizeLabel, sizeBox);
 
         final Label gameDataPathLabel = new Label("Path to game data");
+        gameDataPathLabel.getStyleClass().add(PREF_LABEL);
 
         final InputStream folderImageData = Objects.requireNonNull(getClass().getResourceAsStream("open-folder.png"));
         final Image folderImage = new Image(folderImageData, 16, 16, true, true);
@@ -52,8 +73,10 @@ public class PreferencesPane {
         gameDataPathValue.textProperty().bindBidirectional(gameDataPathProperty);
 
         final HBox gameDataPathBox = new HBox(gameDataPathButton, gameDataPathValue);
+        gameDataPathBox.setAlignment(Pos.CENTER_LEFT);
+        gameDataPathBox.setSpacing(10.0);
 
-        grid.addRow(0, gameDataPathLabel, gameDataPathBox);
+        grid.addRow(row++, gameDataPathLabel, gameDataPathBox);
 
         return grid;
     }

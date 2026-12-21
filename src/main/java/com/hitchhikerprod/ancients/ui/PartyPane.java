@@ -1,6 +1,7 @@
 package com.hitchhikerprod.ancients.ui;
 
 import com.hitchhikerprod.ancients.AncientsApp;
+import com.hitchhikerprod.ancients.data.Item;
 import com.hitchhikerprod.ancients.data.Player;
 import com.hitchhikerprod.ancients.data.Profession;
 import com.hitchhikerprod.ancients.data.SaveGame;
@@ -114,10 +115,18 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         int row = 0;
 
+        final Label attributesSection = new Label("Attributes");
+        attributesSection.setAlignment(Pos.CENTER);
+        grid.add(attributesSection, 0, 0);
+        GridPane.setColumnSpan(attributesSection, 2);
+
         final Label nameLabel = new Label("Name");
+        grid.add(nameLabel, 0, 1);
         final TextField nameTF = new TextField();
         nameTF.setMaxWidth(200);
-        grid.addRow(row++, nameLabel, nameTF);
+        grid.add(nameTF, 1, 1);
+
+        row = 2;
 
         final Label raceLabel = new Label("Race");
         final TextField raceTF = new TextField();
@@ -211,8 +220,42 @@ public class PartyPane extends AbstractPane<SaveGame> {
         dracosBox.setAlignment(Pos.CENTER_LEFT);
         grid.addRow(row++, dracosLabel, dracosBox);
 
+        // ******
+
+        final Label inventorySection = new Label("Inventory");
+        inventorySection.setAlignment(Pos.CENTER);
+        GridPane.setColumnSpan(inventorySection, 2);
+        grid.add(inventorySection, 2, 0);
+
+        final List<Button> inventoryButtons = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            final Button inventoryButton = new Button("—");
+            inventoryButtons.add(inventoryButton);
+            grid.add(inventoryButton, 2, i + 1);
+        }
+
+        // ******
+
+        final Label equipmentSection = new Label("Equipment");
+        equipmentSection.setAlignment(Pos.CENTER);
+        GridPane.setColumnSpan(equipmentSection, 2);
+        grid.add(equipmentSection, 4, 0);
+
+        row = 1;
+
+        final List<Button> equipmentButtons = new ArrayList<>();
+        for (String label : List.of("Left Hand", "Right Hand", "Body Armor", "Hands", "Feet", "Head", "Belt")) {
+            final Label slotLabel = new Label(label);
+            grid.add(slotLabel, 4, row);
+            final Button slotButton = new Button();
+            slotButton.setText("—");
+            equipmentButtons.add(slotButton);
+            grid.add(slotButton, 5, row);
+            row++;
+        }
+
         this.playerFields.add(new PlayerFields(nameTF, raceTF, professionMB, levelTF, strTF, intTF, dexTF, conTF, lukTF,
-                healthCurTF, healthMaxTF, manaCurTF, manaMaxTF, phyTF, magTF, xpTF, dracosTF));
+                healthCurTF, healthMaxTF, manaCurTF, manaMaxTF, phyTF, magTF, xpTF, dracosTF, inventoryButtons, equipmentButtons));
 
         return grid;
     }
@@ -249,7 +292,8 @@ public class PartyPane extends AbstractPane<SaveGame> {
                                 TextField strength, TextField intelligence, TextField dexterity, TextField constitution,
                                 TextField luck,
                                 TextField healthCur, TextField healthMax, TextField manaCur, TextField manaMax,
-                                TextField phyResist, TextField magResist, TextField experience, TextField dracos) {
+                                TextField phyResist, TextField magResist, TextField experience, TextField dracos,
+                                List<Button> inventoryButtons, List<Button> equipmentButtons) {
         public void bind(Player player) {
             name.textProperty().bindBidirectional(player.nameProperty(), capitalizer);
             race.textProperty().bindBidirectional(player.raceProperty(), capitalizer);
@@ -270,6 +314,20 @@ public class PartyPane extends AbstractPane<SaveGame> {
             magResist.textProperty().bindBidirectional(player.magicalResistProperty(), NumberFormat.getIntegerInstance());
             experience.textProperty().bindBidirectional(player.experienceProperty(), NumberFormat.getIntegerInstance());
             dracos.textProperty().bindBidirectional(player.dracosProperty(), NumberFormat.getIntegerInstance());
+
+            final ObservableList<Item> inventory = player.inventory();
+            for (int i = 0; i < 12; i++) {
+                final Item item = inventory.get(i);
+                if (Objects.isNull(item)) continue;
+                inventoryButtons.get(i).setText(FileUtils.reformat(item.name));
+            }
+
+            final ObservableList<Item> equipment = player.equipment();
+            for (int i = 0; i < 7; i++) {
+                final Item item = equipment.get(i);
+                if (Objects.isNull(item)) continue;
+                equipmentButtons.get(i).setText(FileUtils.reformat(item.name));
+            }
         }
 
         public void unbind(Player player) {

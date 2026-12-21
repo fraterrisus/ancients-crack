@@ -7,7 +7,12 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.util.Pair;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Player {
     private final StringProperty name;
@@ -27,11 +32,14 @@ public class Player {
     private final IntegerProperty magicalResist;
     private final IntegerProperty experience;
     private final IntegerProperty dracos;
+    private final ObservableList<Item> inventory;
+    private final ObservableList<Item> equipment;
 
     private Player(String name, String race, Profession profession,
                    int strength, int intelligence, int dexterity, int constitution, int luck,
                    int healthCur, int healthMax, int manaCur, int manaMax,
-                   int level, int physicalResist, int magicalResist, int experience, int dracos) {
+                   int level, int physicalResist, int magicalResist, int experience, int dracos,
+                   List<Item> inventory, List<Item> equipment) {
         this.name = new SimpleStringProperty(name);
         this.race = new SimpleStringProperty(race);
         this.profession = new SimpleObjectProperty<>(profession);
@@ -49,6 +57,8 @@ public class Player {
         this.magicalResist = new SimpleIntegerProperty(magicalResist);
         this.experience = new SimpleIntegerProperty(experience);
         this.dracos = new SimpleIntegerProperty(dracos);
+        this.inventory = FXCollections.observableList(inventory);
+        this.equipment = FXCollections.observableList(equipment);
     }
 
     public StringProperty nameProperty() {
@@ -110,6 +120,14 @@ public class Player {
     public IntegerProperty dracosProperty() {
         return this.dracos;
     }
+
+    public ObservableList<Item> inventory() {
+        return this.inventory;
+    }
+
+    public ObservableList<Item> equipment() {
+        return this.equipment;
+    }
     
     public static Player from(byte[] data, int offset) {
         final StringBuilder nameBuilder = new StringBuilder();
@@ -144,6 +162,15 @@ public class Player {
 
         final int dracos = FileUtils.readWord(data, offset + 0x38);
 
+        final List<Item> inventory = new ArrayList<>();
+        final List<Item> equipment = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            inventory.add(Item.from(data, offset + 0x3a + (0x20 * i)));
+        }
+        for (int i = 0; i < 7; i++) {
+            equipment.add(Item.from(data, offset + 0x1ba + (0x20 * i)));
+        }
+
         return new Player(
                 nameBuilder.toString(),
                 raceBuilder.toString(),
@@ -158,7 +185,8 @@ public class Player {
                 level,
                 physicalResist, magicalResist,
                 experience,
-                dracos
+                dracos,
+                inventory, equipment
         );
     }
 

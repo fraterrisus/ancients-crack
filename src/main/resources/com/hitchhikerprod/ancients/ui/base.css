@@ -1,0 +1,25 @@
+#preferences-pane .grid-pane {
+    -fx-padding: 10px;
+    -fx-hgap: 10px;
+    -fx-vgap: 10px;
+}
+
+#preferences-pane .pref-label {
+    -fx-font-weight: bold;
+}
+
+#status-pane {
+    -fx-background-color: #444;
+}
+
+#status-pane .label {
+    -fx-text-fill: white;
+}
+
+#tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #444;
+}
+
+#tab-pane .tab-header-area .tab {
+    -fx-padding: 3px 15px;
+}

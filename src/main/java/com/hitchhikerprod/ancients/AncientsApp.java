@@ -13,7 +13,7 @@ import java.net.URL;
 import java.util.Objects;
 
 public class AncientsApp extends Application {
-    private static final String UI_CSS = "/com/hitchhikerprod/ancients/ui/style.css";
+    private static final String UI_CSS = "/com/hitchhikerprod/ancients/ui/";
 
     private Stage stage;
     private Scene scene;
@@ -23,20 +23,18 @@ public class AncientsApp extends Application {
     public void start(Stage stage) {
         this.stage = stage;
 
-        final URL cssUrl = this.getClass().getResource(UI_CSS);
-        if (Objects.isNull(cssUrl)) {
-            throw new RuntimeException("Can't load styles file");
-        }
-
         this.root = new RootWindow(this);
-        this.root.setStylesheets(cssUrl);
         this.scene = new Scene(this.root.asParent());
 
-        AppPreferences.getInstance().gameDataPathProperty().addListener((obs, oVal, nVal) -> root.needsRefresh());
+        final AppPreferences appPrefs = AppPreferences.getInstance();
+        setUISize(appPrefs.uiSizeProperty().get());
+        appPrefs.uiSizeProperty().addListener((obs, oVal, nVal) -> setUISize(nVal));
+        appPrefs.gameDataPathProperty().addListener((obs, oVal, nVal) -> root.needsRefresh());
 
         this.stage.setTitle("Ancients 1 Editor");
         this.stage.setScene(scene);
         this.stage.setResizable(true);
+        this.setError("Loaded.");
         this.stage.show();
         this.stage.setOnCloseRequest(_ -> this.stop());
     }
@@ -51,6 +49,15 @@ public class AncientsApp extends Application {
 
     public void setError(String msg) {
         this.root.setError(msg);
+    }
+
+    private void setUISize(String size) {
+        final URL baseUrl = this.getClass().getResource(UI_CSS + "base.css");
+        final URL cssUrl = this.getClass().getResource(UI_CSS + size + ".css");
+        this.scene.getStylesheets().setAll(
+                Objects.requireNonNull(baseUrl).toString(),
+                Objects.requireNonNull(cssUrl).toString()
+        );
     }
 
     public String runOpenFileDialog(String header, String oldPath) {
