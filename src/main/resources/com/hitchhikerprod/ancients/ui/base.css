@@ -1,3 +1,7 @@
+.italic {
+    -fx-font-style: italic;
+}
+
 #location-grid, .player-grid, #item-grid {
     -fx-padding: 10px;
     -fx-hgap: 10px;

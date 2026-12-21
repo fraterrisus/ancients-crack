@@ -6,11 +6,14 @@ import com.hitchhikerprod.ancients.data.Player;
 import com.hitchhikerprod.ancients.data.Profession;
 import com.hitchhikerprod.ancients.data.SaveGame;
 import com.hitchhikerprod.ancients.tasks.LoadSaveGameTask;
+import com.hitchhikerprod.ancients.util.Clipboard;
+import com.hitchhikerprod.ancients.util.Clippable;
 import com.hitchhikerprod.ancients.util.EnumFormat;
 import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.binding.Bindings;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Node;
@@ -33,10 +36,13 @@ public class PartyPane extends AbstractPane<SaveGame> {
     private LocationFields locationFields;
     private final List<PlayerFields> playerFields;
     private ItemFields itemFields;
+    private ItemClipFields clipFields;
 
     public PartyPane(AncientsApp app) {
         playerFields = new ArrayList<>();
         super(app);
+
+        Clipboard.bufferProperty().addListener((obs, oVal, nVal) -> updateClipboard(nVal));
     }
 
     @Override
@@ -167,22 +173,35 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         final Label slotLabel = new Label("Slot");
         final Label slotName = new Label();
-        grid.addRow(row++, slotLabel, slotName);
+        grid.addRow(row, slotLabel, slotName);
+
+        final Label clipboardLabel = new Label("Clipboard");
+        clipboardLabel.getStyleClass().add("italic");
+        grid.add(clipboardLabel, 3, row++);
 
         final Label valueLabel = new Label("Value");
         final TextField valueTF = new TextField();
         valueTF.setPrefWidth(100);
-        grid.addRow(row++, valueLabel, valueTF);
+        grid.addRow(row, valueLabel, valueTF);
+
+        final Label clipValue = new Label();
+        grid.add(clipValue, 3, row++);
 
         final Label nameLabel = new Label("Name");
         final TextField nameTF = new TextField();
-        nameTF.setPrefWidth(300);
-        grid.addRow(row++, nameLabel, nameTF);
+        nameTF.setPrefWidth(200);
+        grid.addRow(row, nameLabel, nameTF);
+
+        final Label clipName = new Label();
+        grid.add(clipName, 3, row++);
 
         final Label countLabel = new Label("Count");
         final TextField countTF = new TextField();
         countTF.setPrefWidth(100);
-        grid.addRow(row++, countLabel, countTF);
+        grid.addRow(row, countLabel, countTF);
+
+        final Label clipCount = new Label();
+        grid.add(clipCount, 3, row++);
 
         final Label typeLabel = new Label("Type");
         final MenuButton typeMB = new MenuButton();
@@ -190,14 +209,37 @@ public class PartyPane extends AbstractPane<SaveGame> {
                 .map(Item.Type::toString).map(MenuItem::new).toList();
         facings.forEach(mi -> mi.setOnAction(ev -> typeMB.setText(mi.getText())));
         typeMB.getItems().addAll(facings);
-        grid.addRow(row++, typeLabel, typeMB);
+        grid.addRow(row, typeLabel, typeMB);
+
+        final Label clipType = new Label();
+        grid.add(clipType, 3, row++);
 
         final Label powerLabel = new Label("Power");
         final TextField powerTF = new TextField();
         powerTF.setPrefWidth(100);
-        grid.addRow(row++, powerLabel, powerTF);
+        grid.addRow(row, powerLabel, powerTF);
+
+        final Label clipPower = new Label();
+        grid.add(clipPower, 3, row++);
 
         this.itemFields = new ItemFields(playerName, slotName, valueTF, nameTF, countTF, typeMB, powerTF);
+        this.clipFields = new ItemClipFields(clipValue, clipName, clipCount, clipType, clipPower);
+        Clipboard.get().ifPresent(this::updateClipboard);
+
+        final Button copyButton = new Button("Copy >");
+        copyButton.setMaxWidth(Double.MAX_VALUE);
+        copyButton.setOnAction(this::itemToClipboard);
+        grid.add(copyButton, 2, 3);
+
+        final Button pasteButton = new Button("< Paste");
+        pasteButton.setMaxWidth(Double.MAX_VALUE);
+        pasteButton.setOnAction(this::clipboardToItem);
+        grid.add(pasteButton, 2, 4);
+
+        final Button eraseButton = new Button("< Clear");
+        eraseButton.setMaxWidth(Double.MAX_VALUE);
+        eraseButton.setOnAction(this::eraseItem);
+        grid.add(eraseButton, 2, 5);
 
         return grid;
     }
@@ -362,6 +404,27 @@ public class PartyPane extends AbstractPane<SaveGame> {
         return grid;
     }
 
+    private void updateClipboard(Clippable nVal) {
+        if (Objects.isNull(clipFields)) return;
+        clipFields.unbind();
+        if (nVal instanceof Item nItem) clipFields.bind(nItem);
+    }
+
+    private void itemToClipboard(ActionEvent unused) {
+        Clipboard.put(new Item(this.itemFields.boundItem));
+    }
+
+    private void clipboardToItem(ActionEvent unused) {
+        Clipboard.get().ifPresent(clip -> {
+            if (clip instanceof Item clipItem)
+                this.itemFields.boundItem.copy(clipItem);
+        });
+    }
+
+    private void eraseItem(ActionEvent unused) {
+        this.itemFields.boundItem.copy(Item.EMPTY);
+    }
+
     private record LocationFields(TextField level, TextField x, TextField y, MenuButton facing) {
         public void bind(SaveGame data) {
             facing.textProperty().bindBidirectional(data.facingProperty(), EnumFormat.getInstance(SaveGame.Facing.class));
@@ -516,6 +579,28 @@ public class PartyPane extends AbstractPane<SaveGame> {
             this.power.textProperty().unbindBidirectional(boundItem.powerProperty());
             this.boundItem = null;
         }
+    }
 
+    private record ItemClipFields(Label value, Label name, Label count, Label type, Label power) {
+        public void bind(Item item) {
+            this.value.textProperty().bind(Bindings.format("%d", item.valueProperty()));
+            this.name.textProperty().bind(
+                    Bindings.createStringBinding(() -> FileUtils.reformat(item.nameProperty().get()),
+                            item.nameProperty()));
+            this.count.textProperty().bind(
+                    Bindings.createStringBinding(() -> String.format("%d", item.countProperty().get() + 1),
+                            item.countProperty()));
+            this.type.textProperty().bind(
+                    Bindings.createStringBinding(() -> item.typeProperty().get().name(), item.typeProperty()));
+            this.power.textProperty().bind(Bindings.format("%d", item.powerProperty()));
+        }
+
+        public void unbind() {
+            this.value.textProperty().unbind();
+            this.name.textProperty().unbind();
+            this.count.textProperty().unbind();
+            this.type.textProperty().unbind();
+            this.power.textProperty().unbind();
+        }
     }
 }

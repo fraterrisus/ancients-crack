@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 
 public class Item implements Clippable {
-    private static final Item EMPTY = new Item("", 0, Type.MELEE, 0, 0, 0, 0, EnumSet.noneOf(Profession.class),
+    public static final Item EMPTY = new Item("", -1, Type.MELEE, 0, 0, 0, 0, EnumSet.noneOf(Profession.class),
             EnumSet.noneOf(Slot.class));
 
     private final StringProperty name;
@@ -39,9 +39,23 @@ public class Item implements Clippable {
         this.slots = slots;
     }
 
-    private Item(Item that) {
+    public Item(Item that) {
         this(that.name.get(), that.count.get(), that.type.get(), that.value.get(), that.power.get(),
                 that.portraitId.get(), that.id.get(), EnumSet.copyOf(that.usedBy), EnumSet.copyOf(that.slots));
+    }
+
+    public void copy(Item that) {
+        this.name.set(that.name.get());
+        this.count.set(that.count.get());
+        this.type.set(that.type.get());
+        this.value.set(that.value.get());
+        this.power.set(that.power.get());
+        this.portraitId.set(that.portraitId.get());
+        this.id.set(that.id.get());
+        this.usedBy.clear();
+        this.usedBy.addAll(that.usedBy);
+        this.slots.clear();
+        this.slots.addAll(that.slots);
     }
 
     public String getName() {
