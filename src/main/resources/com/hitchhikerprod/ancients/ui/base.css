@@ -1,3 +1,9 @@
+#location-grid, .player-grid {
+    -fx-padding: 10px;
+    -fx-hgap: 10px;
+    -fx-vgap: 10px;
+}
+
 #preferences-pane .grid-pane {
     -fx-padding: 10px;
     -fx-hgap: 10px;
@@ -6,6 +12,15 @@
 
 #preferences-pane .pref-label {
     -fx-font-weight: bold;
+}
+
+.section-header {
+    -fx-alignment: center;
+}
+
+.section-header .label {
+    -fx-font-weight: bold;
+    -fx-font-size: 110%;
 }
 
 #status-pane {

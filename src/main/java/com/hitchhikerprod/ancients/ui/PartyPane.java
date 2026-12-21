@@ -81,18 +81,22 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
     private Node buildLocationTab() {
         final GridPane grid = new GridPane();
+        grid.setId("location-grid");
 
         final Label levelLabel = new Label("Dungeon Level");
         final TextField levelTF = new TextField();
-        levelTF.setMaxWidth(25);
+        levelTF.setMaxWidth(50);
+        levelTF.setAlignment(Pos.BASELINE_CENTER);
         grid.addRow(0, levelLabel, levelTF);
 
         final Label coordsLabel = new Label("Coordinates");
         final TextField xTF = new TextField();
         xTF.setMaxWidth(50);
+        xTF.setAlignment(Pos.BASELINE_CENTER);
         final Label commaLabel = new Label(" , ");
         final TextField yTF = new TextField();
         yTF.setMaxWidth(50);
+        yTF.setAlignment(Pos.BASELINE_CENTER);
         final HBox coordsBox = new HBox(xTF, commaLabel, yTF);
         coordsBox.setAlignment(Pos.CENTER_LEFT);
         grid.addRow(1, coordsLabel, coordsBox);
@@ -112,11 +116,12 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
     private Node buildPlayerTab() {
         final GridPane grid = new GridPane();
+        grid.getStyleClass().add("player-grid");
 
         int row = 0;
 
-        final Label attributesSection = new Label("Attributes");
-        attributesSection.setAlignment(Pos.CENTER);
+        final HBox attributesSection = new HBox(new Label("Attributes"));
+        attributesSection.getStyleClass().add("section-header");
         grid.add(attributesSection, 0, 0);
         GridPane.setColumnSpan(attributesSection, 2);
 
@@ -222,24 +227,32 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         // ******
 
-        final Label inventorySection = new Label("Inventory");
-        inventorySection.setAlignment(Pos.CENTER);
-        GridPane.setColumnSpan(inventorySection, 2);
+        final HBox inventorySection = new HBox(new Label("Inventory"));
+        inventorySection.getStyleClass().add("section-header");
         grid.add(inventorySection, 2, 0);
+        GridPane.setColumnSpan(inventorySection, 2);
 
         final List<Button> inventoryButtons = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
             final Button inventoryButton = new Button("—");
             inventoryButtons.add(inventoryButton);
-            grid.add(inventoryButton, 2, i + 1);
+            int x, y;
+            if (i < 6) {
+                x = 2;
+                y = i + 1;
+            } else {
+                x = 3;
+                y = i - 5;
+            }
+            grid.add(inventoryButton, x, y);
         }
 
         // ******
 
-        final Label equipmentSection = new Label("Equipment");
-        equipmentSection.setAlignment(Pos.CENTER);
-        GridPane.setColumnSpan(equipmentSection, 2);
+        final HBox equipmentSection = new HBox(new Label("Equipment"));
+        equipmentSection.getStyleClass().add("section-header");
         grid.add(equipmentSection, 4, 0);
+        GridPane.setColumnSpan(equipmentSection, 2);
 
         row = 1;
 
@@ -314,6 +327,13 @@ public class PartyPane extends AbstractPane<SaveGame> {
             magResist.textProperty().bindBidirectional(player.magicalResistProperty(), NumberFormat.getIntegerInstance());
             experience.textProperty().bindBidirectional(player.experienceProperty(), NumberFormat.getIntegerInstance());
             dracos.textProperty().bindBidirectional(player.dracosProperty(), NumberFormat.getIntegerInstance());
+
+            /* TODO:
+                Implement a clipboard metaphor for items
+                Clicking an item button opens a new tab to edit the item (presents the fields in a grid view, etc)
+                Column 3 is a "<-" ("paste") button and column 4 is "copied" item data
+                From the Items tab you can click on some button to "copy" item data into the buffer
+             */
 
             final ObservableList<Item> inventory = player.inventory();
             for (int i = 0; i < 12; i++) {
