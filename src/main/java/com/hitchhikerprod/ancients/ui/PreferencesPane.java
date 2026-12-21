@@ -1,6 +1,7 @@
 package com.hitchhikerprod.ancients.ui;
 
 import com.hitchhikerprod.ancients.AncientsApp;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Node;

@@ -1,7 +1,7 @@
 package com.hitchhikerprod.ancients;
 
-import com.hitchhikerprod.ancients.ui.AppPreferences;
 import com.hitchhikerprod.ancients.ui.RootWindow;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;

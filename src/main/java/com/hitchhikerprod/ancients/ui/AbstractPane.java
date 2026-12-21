@@ -1,6 +1,7 @@
 package com.hitchhikerprod.ancients.ui;
 
 import com.hitchhikerprod.ancients.AncientsApp;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import javafx.concurrent.Task;
 import javafx.scene.Node;
 import javafx.scene.control.*;

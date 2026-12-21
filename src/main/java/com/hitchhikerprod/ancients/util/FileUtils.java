@@ -10,6 +10,7 @@ public class FileUtils {
     }
 
     public static String reformat(String raw) {
+        if (raw.isBlank()) return "—";
         final StringBuilder formatted = new StringBuilder();
         boolean first = true;
         for (char ch : raw.toCharArray()) {

@@ -8,6 +8,7 @@ import com.hitchhikerprod.ancients.data.SaveGame;
 import com.hitchhikerprod.ancients.tasks.LoadSaveGameTask;
 import com.hitchhikerprod.ancients.util.EnumFormat;
 import com.hitchhikerprod.ancients.util.FileUtils;
+import javafx.beans.binding.Bindings;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.geometry.Pos;
@@ -25,11 +26,13 @@ import java.util.List;
 import java.util.Objects;
 
 public class PartyPane extends AbstractPane<SaveGame> {
+    private static final List<String> EQUIPMENT_SLOTS = List.of("Left Hand", "Right Hand", "Body Armor", "Hands", "Feet", "Head", "Belt");
     private TabPane tabPane;
 
     private SaveGame data;
     private LocationFields locationFields;
     private final List<PlayerFields> playerFields;
+    private ItemFields itemFields;
 
     public PartyPane(AncientsApp app) {
         playerFields = new ArrayList<>();
@@ -60,22 +63,39 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         locationFields.bind(data);
         for (int i = 0; i < 4; i++) {
-            playerFields.get(i).bind(data.players().get(i));
+            final Player player = data.players().get(i);
+            final PlayerFields fields = playerFields.get(i);
+            fields.bind(player);
+            for (int j = 0; j < 12; j++) {
+                final int itemId = j;
+                final Item item = player.inventory().get(j);
+                final Button button = fields.inventoryButtons.get(j);
+                button.setOnAction((_) -> editItem(player, String.format("Backpack #%d", itemId + 1), item));
+            }
+            for (int j = 0; j < EQUIPMENT_SLOTS.size(); j++) {
+                final int itemId = j;
+                final Item item = player.equipment().get(j);
+                final Button button = fields.equipmentButtons.get(j);
+                button.setOnAction((_) -> editItem(player, EQUIPMENT_SLOTS.get(itemId), item));
+            }
         }
     }
 
     @Override
     protected Node build() {
         tabPane = new TabPane();
-        tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        tabPane.setTabClosingPolicy(TabPane.TabClosingPolicy.ALL_TABS);
         tabPane.setSide(Side.TOP);
 
         final ObservableList<Tab> tabs = tabPane.getTabs();
-        tabs.add(new Tab("Location", buildLocationTab()));
-        tabs.add(new Tab("Player 1", buildPlayerTab()));
-        tabs.add(new Tab("Player 2", buildPlayerTab()));
-        tabs.add(new Tab("Player 3", buildPlayerTab()));
-        tabs.add(new Tab("Player 4", buildPlayerTab()));
+        final Tab locationTab = new Tab("Location", buildLocationTab());
+        locationTab.setClosable(false);
+        tabs.add(locationTab);
+        for (int i = 0; i < 4; i++) {
+            final Tab tab = new Tab("Player " + (i + 1), buildPlayerTab());
+            tab.setClosable(false);
+            tabs.add(tab);
+        }
         return tabPane;
     }
 
@@ -110,6 +130,74 @@ public class PartyPane extends AbstractPane<SaveGame> {
         grid.addRow(2, facingLabel, facingMB);
 
         this.locationFields = new LocationFields(levelTF, xTF, yTF, facingMB);
+
+        return grid;
+    }
+
+    private void openItemTab() {
+        final ObservableList<Tab> tabs = tabPane.getTabs();
+        final Tab itemTab = tabs.stream()
+                .filter(t -> t.getText().equalsIgnoreCase("Edit Item"))
+                .findFirst()
+                .orElseGet(() -> {
+                    final Tab newItemTab = new Tab("Edit Item");
+                    newItemTab.setContent(buildItemTab());
+                    newItemTab.setClosable(true);
+                    tabs.add(newItemTab);
+                    return newItemTab;
+                });
+        tabPane.getSelectionModel().select(itemTab);
+    }
+
+    private void editItem(Player player, String slot, Item item) {
+        if (Objects.nonNull(this.itemFields)) this.itemFields.unbind();
+        openItemTab();
+        this.itemFields.bind(player, slot, item);
+    }
+
+    private Node buildItemTab() {
+        final GridPane grid = new GridPane();
+        grid.setId("item-grid");
+
+        int row = 0;
+
+        final Label playerLabel = new Label("Player");
+        final Label playerName = new Label();
+        grid.addRow(row++, playerLabel, playerName);
+
+        final Label slotLabel = new Label("Slot");
+        final Label slotName = new Label();
+        grid.addRow(row++, slotLabel, slotName);
+
+        final Label valueLabel = new Label("Value");
+        final TextField valueTF = new TextField();
+        valueTF.setPrefWidth(100);
+        grid.addRow(row++, valueLabel, valueTF);
+
+        final Label nameLabel = new Label("Name");
+        final TextField nameTF = new TextField();
+        nameTF.setPrefWidth(300);
+        grid.addRow(row++, nameLabel, nameTF);
+
+        final Label countLabel = new Label("Count");
+        final TextField countTF = new TextField();
+        countTF.setPrefWidth(100);
+        grid.addRow(row++, countLabel, countTF);
+
+        final Label typeLabel = new Label("Type");
+        final MenuButton typeMB = new MenuButton();
+        final List<MenuItem> facings = Arrays.stream(Item.Type.values())
+                .map(Item.Type::toString).map(MenuItem::new).toList();
+        facings.forEach(mi -> mi.setOnAction(ev -> typeMB.setText(mi.getText())));
+        typeMB.getItems().addAll(facings);
+        grid.addRow(row++, typeLabel, typeMB);
+
+        final Label powerLabel = new Label("Power");
+        final TextField powerTF = new TextField();
+        powerTF.setPrefWidth(100);
+        grid.addRow(row++, powerLabel, powerTF);
+
+        this.itemFields = new ItemFields(playerName, slotName, valueTF, nameTF, countTF, typeMB, powerTF);
 
         return grid;
     }
@@ -234,9 +322,10 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         final List<Button> inventoryButtons = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
-            final Button inventoryButton = new Button("—");
+            final Button inventoryButton = new Button();
+            inventoryButton.setMaxWidth(Double.MAX_VALUE);
             inventoryButtons.add(inventoryButton);
-            int x, y;
+            final int x, y;
             if (i < 6) {
                 x = 2;
                 y = i + 1;
@@ -257,11 +346,11 @@ public class PartyPane extends AbstractPane<SaveGame> {
         row = 1;
 
         final List<Button> equipmentButtons = new ArrayList<>();
-        for (String label : List.of("Left Hand", "Right Hand", "Body Armor", "Hands", "Feet", "Head", "Belt")) {
+        for (String label : EQUIPMENT_SLOTS) {
             final Label slotLabel = new Label(label);
             grid.add(slotLabel, 4, row);
             final Button slotButton = new Button();
-            slotButton.setText("—");
+            slotButton.setMaxWidth(Double.MAX_VALUE);
             equipmentButtons.add(slotButton);
             grid.add(slotButton, 5, row);
             row++;
@@ -328,25 +417,22 @@ public class PartyPane extends AbstractPane<SaveGame> {
             experience.textProperty().bindBidirectional(player.experienceProperty(), NumberFormat.getIntegerInstance());
             dracos.textProperty().bindBidirectional(player.dracosProperty(), NumberFormat.getIntegerInstance());
 
-            /* TODO:
-                Implement a clipboard metaphor for items
-                Clicking an item button opens a new tab to edit the item (presents the fields in a grid view, etc)
-                Column 3 is a "<-" ("paste") button and column 4 is "copied" item data
-                From the Items tab you can click on some button to "copy" item data into the buffer
-             */
-
             final ObservableList<Item> inventory = player.inventory();
             for (int i = 0; i < 12; i++) {
                 final Item item = inventory.get(i);
-                if (Objects.isNull(item)) continue;
-                inventoryButtons.get(i).setText(FileUtils.reformat(item.name));
+                final Button button = inventoryButtons.get(i);
+                button.textProperty().bind(
+                        Bindings.createStringBinding(() -> FileUtils.reformat(item.nameProperty().get()),
+                                item.nameProperty()));
             }
 
             final ObservableList<Item> equipment = player.equipment();
             for (int i = 0; i < 7; i++) {
                 final Item item = equipment.get(i);
-                if (Objects.isNull(item)) continue;
-                equipmentButtons.get(i).setText(FileUtils.reformat(item.name));
+                final Button button = equipmentButtons.get(i);
+                button.textProperty().bind(
+                        Bindings.createStringBinding(() -> FileUtils.reformat(item.nameProperty().get()),
+                                item.nameProperty()));
             }
         }
 
@@ -370,6 +456,66 @@ public class PartyPane extends AbstractPane<SaveGame> {
             magResist.textProperty().unbindBidirectional(player.magicalResistProperty());
             experience.textProperty().unbindBidirectional(player.experienceProperty());
             dracos.textProperty().unbindBidirectional(player.dracosProperty());
+            inventoryButtons.forEach(b -> b.textProperty().unbind());
+            equipmentButtons.forEach(b -> b.textProperty().unbind());
         }
+    }
+
+    private static final StringConverter<Number> minusOne = new StringConverter<>() {
+        @Override
+        public String toString(Number in) {
+            return String.format("%d", in.intValue() + 1);
+        }
+
+        @Override
+        public Number fromString(String value) {
+            return Integer.parseInt(value) - 1;
+        }
+    };
+
+    private static final class ItemFields {
+        private final Label playerName;
+        private final Label slotName;
+        private final TextField value;
+        private final TextField name;
+        private final TextField count;
+        private final MenuButton type;
+        private final TextField power;
+
+        private ItemFields(Label playerName, Label slotName, TextField value, TextField name, TextField count,
+                           MenuButton type, TextField power) {
+            this.playerName = playerName;
+            this.slotName = slotName;
+            this.value = value;
+            this.name = name;
+            this.count = count;
+            this.type = type;
+            this.power = power;
+        }
+
+        private Item boundItem;
+
+        public void bind(Player player, String slot, Item item) {
+            this.boundItem = item;
+            this.playerName.setText(FileUtils.reformat(player.nameProperty().get()));
+            this.slotName.setText(slot);
+            this.value.textProperty().bindBidirectional(item.valueProperty(), NumberFormat.getIntegerInstance());
+            this.name.textProperty().bindBidirectional(item.nameProperty(), capitalizer);
+            Bindings.bindBidirectional(this.count.textProperty(), item.countProperty(), minusOne);
+            this.type.textProperty().bindBidirectional(item.typeProperty(), EnumFormat.getInstance(Item.Type.class));
+            this.power.textProperty().bindBidirectional(item.powerProperty(), NumberFormat.getIntegerInstance());
+        }
+
+        public void unbind() {
+            this.playerName.setText(null);
+            this.slotName.setText(null);
+            this.value.textProperty().unbindBidirectional(boundItem.valueProperty());
+            this.name.textProperty().unbindBidirectional(boundItem.nameProperty());
+            this.count.textProperty().unbindBidirectional(boundItem.countProperty());
+            this.type.textProperty().unbindBidirectional(boundItem.typeProperty());
+            this.power.textProperty().unbindBidirectional(boundItem.powerProperty());
+            this.boundItem = null;
+        }
+
     }
 }

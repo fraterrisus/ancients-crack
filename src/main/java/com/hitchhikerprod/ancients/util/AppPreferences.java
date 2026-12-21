@@ -1,4 +1,4 @@
-package com.hitchhikerprod.ancients.ui;
+package com.hitchhikerprod.ancients.util;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;

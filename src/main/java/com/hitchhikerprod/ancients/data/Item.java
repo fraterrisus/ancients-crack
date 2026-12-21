@@ -1,35 +1,111 @@
 package com.hitchhikerprod.ancients.data;
 
+import com.hitchhikerprod.ancients.util.Clippable;
 import com.hitchhikerprod.ancients.util.FileUtils;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 
-import java.io.IOException;
-import java.io.RandomAccessFile;
 import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.Objects;
 
-public class Item {
-    public final String name;
-    public final int count;
-    public final Type type;
-    public final int value;
-    public final int power;
-    public final int portraitId;
-    public final int id;
-    public final EnumSet<Profession> usedBy;
-    public final EnumSet<Slot> slots;
+public class Item implements Clippable {
+    private static final Item EMPTY = new Item("", 0, Type.MELEE, 0, 0, 0, 0, EnumSet.noneOf(Profession.class),
+            EnumSet.noneOf(Slot.class));
+
+    private final StringProperty name;
+    private final IntegerProperty count;
+    private final ObjectProperty<Type> type;
+    private final IntegerProperty value;
+    private final IntegerProperty power;
+    private final IntegerProperty portraitId;
+    private final IntegerProperty id;
+    private final EnumSet<Profession> usedBy;
+    private final EnumSet<Slot> slots;
 
     private Item(String name, int count, Type type, int value, int power, int portraitId, int id,
                  EnumSet<Profession> usedBy, EnumSet<Slot> slots) {
-        this.name = name;
-        this.count = count;
-        this.type = type;
-        this.value = value;
-        this.power = power;
-        this.portraitId = portraitId;
-        this.id = id;
+        this.name = new SimpleStringProperty(name);
+        this.count = new SimpleIntegerProperty(count);
+        this.type = new SimpleObjectProperty<>(type);
+        this.value = new SimpleIntegerProperty(value);
+        this.power = new SimpleIntegerProperty(power);
+        this.portraitId = new SimpleIntegerProperty(portraitId);
+        this.id = new SimpleIntegerProperty(id);
         this.usedBy = usedBy;
         this.slots = slots;
+    }
+
+    private Item(Item that) {
+        this(that.name.get(), that.count.get(), that.type.get(), that.value.get(), that.power.get(),
+                that.portraitId.get(), that.id.get(), EnumSet.copyOf(that.usedBy), EnumSet.copyOf(that.slots));
+    }
+
+    public String getName() {
+        return name.get();
+    }
+
+    public StringProperty nameProperty() {
+        return name;
+    }
+
+    public int getCount() {
+        return count.get();
+    }
+
+    public IntegerProperty countProperty() {
+        return count;
+    }
+
+    public Type getType() {
+        return type.get();
+    }
+
+    public ObjectProperty<Type> typeProperty() {
+        return type;
+    }
+
+    public int getValue() {
+        return value.get();
+    }
+
+    public IntegerProperty valueProperty() {
+        return value;
+    }
+
+    public int getPower() {
+        return power.get();
+    }
+
+    public IntegerProperty powerProperty() {
+        return power;
+    }
+
+    public int getPortraitId() {
+        return portraitId.get();
+    }
+
+    public IntegerProperty portraitIdProperty() {
+        return portraitId;
+    }
+
+    public int getId() {
+        return id.get();
+    }
+
+    public IntegerProperty idProperty() {
+        return id;
+    }
+
+    public EnumSet<Profession> getUsedBy() {
+        return usedBy;
+    }
+
+    public EnumSet<Slot> getSlots() {
+        return slots;
     }
 
     public static Item from(byte[] data, int offset) {
@@ -38,13 +114,14 @@ public class Item {
             if (data[offset + i] == 0) break;
             nameBuilder.appendCodePoint(data[offset + i]);
         }
-        if (nameBuilder.isEmpty()) return null;
+        if (nameBuilder.isEmpty()) return new Item(EMPTY);
 
         final int count = FileUtils.readWord(data, offset + 0x10);
         final Type type = Type.ofIndex(FileUtils.readWord(data, offset + 0x12));
         final int value = FileUtils.readWord(data, offset + 0x14);
         final int power = FileUtils.readWord(data, offset + 0x16);
         final int portraitId = FileUtils.readWord(data, offset + 0x18);
+        // int 0x1a is always zero
         final int id = FileUtils.readWord(data, offset + 0x1c);
         final int flags = FileUtils.readWord(data, offset + 0x1e);
 
@@ -90,38 +167,15 @@ public class Item {
     @Override
     public String toString() {
         return "Item[" +
-                name +
-                ", count=" + count +
-                ", type=" + type +
-                ", value=" + value +
-                ", power=" + power +
-                ", portraitId=" + portraitId +
-                ", id=" + id +
+                FileUtils.reformat(name.get()) +
+                ", count=" + count.get() +
+                ", type=" + type.get() +
+                ", value=" + value.get() +
+                ", power=" + power.get() +
+                ", portraitId=" + portraitId.get() +
+                ", id=" + id.get() +
                 ", usedBy=" + usedBy +
                 ", slots=" + slots +
                 ']';
-    }
-
-    static void main(String[] args) {
-        // ARM.DTA: shop inventory
-        // ITEMS.DTA: items you can find in the dungeon
-        final String filename = args[0];
-        try (final RandomAccessFile f = new RandomAccessFile(filename, "r")) {
-            final byte[] data = new byte[0x20];
-            System.out.format("%-16s  %2s  %8s  %4s  %2s  %6s  %4s  %s\n",
-                    "Name", "#", "Type", "Val", "Pw", "Icon", "ID", "Where, Who");
-
-            while (f.getFilePointer() < f.length()) {
-                f.readFully(data);
-                final Item item = Item.from(data, 0);
-                if (Objects.isNull(item)) continue;
-                System.out.format("%-16s  %2d  %8s  %4d  %2d  0x%04x  0x%02x  %s  %s\n",
-                        FileUtils.reformat(item.name), item.count + 1, item.type, item.value, item.power,
-                        item.portraitId, item.id, item.slots, item.usedBy);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-
     }
 }

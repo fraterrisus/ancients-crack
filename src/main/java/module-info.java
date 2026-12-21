@@ -8,4 +8,5 @@ module com.hitchhikerprod.ancients {
     exports com.hitchhikerprod.ancients.data;
     exports com.hitchhikerprod.ancients.tasks;
     exports com.hitchhikerprod.ancients.ui;
+    exports com.hitchhikerprod.ancients.util;
 }

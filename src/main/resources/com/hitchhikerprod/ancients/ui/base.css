@@ -1,4 +1,4 @@
-#location-grid, .player-grid {
+#location-grid, .player-grid, #item-grid {
     -fx-padding: 10px;
     -fx-hgap: 10px;
     -fx-vgap: 10px;
