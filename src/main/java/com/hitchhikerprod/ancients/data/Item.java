@@ -9,6 +9,9 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
+import java.io.DataOutput;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.EnumSet;
 
@@ -157,6 +160,42 @@ public class Item implements Clippable {
         return new Item(nameBuilder.toString(), count, type, value, power, portraitId, id, usedBy, slots);
     }
 
+    public void export(DataOutput out) throws IOException {
+        final byte[] outBytes = new byte[32];
+        for (int i = 0; i < 32; i++) outBytes[i] = 0;
+
+        if (!this.name.get().isBlank()) {
+            final byte[] nameBytes = this.name.get().toLowerCase().getBytes(StandardCharsets.UTF_8);
+            System.arraycopy(nameBytes, 0, outBytes, 0, Integer.min(16, nameBytes.length));
+
+            outBytes[0x10] = (byte) (this.count.get() & 0xff);
+            outBytes[0x12] = (byte) (this.type.get().index() & 0xff);
+            outBytes[0x14] = (byte) (this.value.get() & 0xff);
+            outBytes[0x16] = (byte) (this.power.get() & 0xff);
+            outBytes[0x18] = (byte) (this.portraitId.get() & 0xff);
+            outBytes[0x19] = (byte) ((this.portraitId.get() >> 8) & 0xff);
+            outBytes[0x1c] = (byte) (this.id.get() & 0xff);
+
+            int flags = 0;
+            if (this.usedBy.contains(Profession.FIGHTER)) flags = flags | 0x0001;
+            if (this.usedBy.contains(Profession.THIEF)) flags = flags | 0x0002;
+            if (this.usedBy.contains(Profession.WIZARD)) flags = flags | 0x0004;
+            if (this.usedBy.contains(Profession.CLERIC)) flags = flags | 0x0008;
+
+            if (this.slots.contains(Slot.LEFT_HAND)) flags = flags | 0x0010;
+            if (this.slots.contains(Slot.RIGHT_HAND)) flags = flags | 0x0020;
+            if (this.slots.contains(Slot.HEAD)) flags = flags | 0x0040;
+            if (this.slots.contains(Slot.BELT)) flags = flags | 0x0080;
+            if (this.slots.contains(Slot.FEET)) flags = flags | 0x0100;
+            if (this.slots.contains(Slot.BODY)) flags = flags | 0x0200;
+            if (this.slots.contains(Slot.GLOVES)) flags = flags | 0x0400;
+
+            outBytes[0x1e] = (byte) (flags & 0xff);
+            outBytes[0x1f] = (byte) ((flags >> 8) & 0xff);
+        }
+        out.write(outBytes);
+    }
+
     public enum Type {
         MELEE(1), MISSILE(2), ARMOR(3), POTION(4), SCROLL(5), WAND(6), SPECIAL(7);
 
@@ -171,6 +210,10 @@ public class Item implements Clippable {
                     .filter(t -> t.index == index)
                     .findFirst()
                     .orElse(null);
+        }
+
+        public int index() {
+            return this.index;
         }
     }
 

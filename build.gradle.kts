@@ -30,10 +30,24 @@ javafx {
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 
+val mockitoAgent = configurations.create("mockitoAgent")
+
 dependencies {
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)
+    testImplementation(libs.mockito)
+    mockitoAgent(libs.mockito) { isTransitive = false }
+}
+
+// Explicitly add the Mockito java agent on the command line so it stops complaining.
+// https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+abstract class MockitoAgentProvider : CommandLineArgumentProvider {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val agentJar: ConfigurableFileCollection
+
+    override fun asArguments(): Iterable<String?> = listOf("-javaagent:${agentJar.asPath}")
 }
 
 tasks.withType<JavaCompile> {
@@ -41,6 +55,11 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.withType<Test> {
+    jvmArgumentProviders.add(
+        objects.newInstance<MockitoAgentProvider>().apply {
+            agentJar.from(mockitoAgent)
+        }
+    )
     useJUnitPlatform {
         includeEngines("junit-jupiter")
     }

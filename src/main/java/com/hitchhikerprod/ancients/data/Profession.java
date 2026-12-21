@@ -17,4 +17,8 @@ public enum Profession {
                 .findFirst()
                 .orElse(null);
     }
+
+    public int index() {
+        return this.index;
+    }
 }

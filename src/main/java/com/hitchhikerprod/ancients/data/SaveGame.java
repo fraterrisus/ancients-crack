@@ -7,7 +7,9 @@ import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.util.Pair;
 
+import java.io.DataOutput;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.util.ArrayList;
@@ -20,13 +22,15 @@ public class SaveGame {
     private final IntegerProperty x;
     private final IntegerProperty y;
     private final ObjectProperty<Facing> facing;
+    private final IntegerProperty unknown;
 
-    private SaveGame(List<Player> players, int dungeonLevel, int x, int y, Facing facing) {
+    private SaveGame(List<Player> players, int dungeonLevel, int x, int y, Facing facing, int unknown) {
         this.players = players;
         this.dungeonLevel = new SimpleIntegerProperty(dungeonLevel);
         this.x = new SimpleIntegerProperty(x);
         this.y = new SimpleIntegerProperty(y);
         this.facing = new SimpleObjectProperty<>(facing);
+        this.unknown = new SimpleIntegerProperty(unknown);
     }
 
     public ObservableList<Player> players() {
@@ -59,33 +63,46 @@ public class SaveGame {
         final int yRotated = FileUtils.readWord(data, 0x0a72);
         final int level = FileUtils.readWord(data, 0x0a74);
         final Facing facing = Facing.ofIndex(FileUtils.readWord(data, 0x0a76));
+        final int unknown = FileUtils.readWord(data, 0x0a78);
 
-        final int x, y;
-        switch (facing) {
-            case NORTH:
-                x = xRotated;
-                y = yRotated;
-                break;
-            case EAST:
-                x = 19 - yRotated;
-                y = xRotated;
-                break;
-            case SOUTH:
-                x = 19 - xRotated;
-                y = 19 - yRotated;
-                break;
-            case WEST:
-                x = yRotated;
-                y = 19 - xRotated;
-                break;
-            default:
-                x = 0;
-                y = 0;
-        }
+        final Pair<Integer, Integer> unrotated = unrotate(facing, xRotated, yRotated);
 
-        return new SaveGame(
-                players, level, x, y, facing
-        );
+        return new SaveGame(players, level, unrotated.getKey(), unrotated.getValue(), facing, unknown);
+    }
+
+    public static Pair<Integer, Integer> unrotate(Facing facing, int x, int y) {
+        return switch (facing) {
+            case NORTH -> new Pair<>(x, y);
+            case EAST -> new Pair<>(19 - y, x);
+            case SOUTH -> new Pair<>(19 - x, 19 - y);
+            case WEST -> new Pair<>(y, 19 - x);
+        };
+    }
+
+    public static Pair<Integer, Integer> rotate(Facing facing, int x, int y) {
+        return switch (facing) {
+            case NORTH -> new Pair<>(x, y);
+            case EAST -> new Pair<>(y, 19 - x);
+            case SOUTH -> new Pair<>(19 - x, 19 - y);
+            case WEST -> new Pair<>(19 - y, x);
+        };
+    }
+
+    public void export(DataOutput out) throws IOException {
+        for (Player p : players) p.export(out);
+        final byte[] outBytes = new byte[18];
+        for (int i = 0; i < 18; i++) outBytes[i] = 0;
+
+        final Pair<Integer, Integer> rotated = rotate(this.facing.get(), this.x.get(), this.y.get());
+
+        outBytes[0x08] = (byte) (rotated.getKey() & 0xff);
+        outBytes[0x0a] = (byte) (rotated.getValue() & 0xff);
+        outBytes[0x0c] = (byte) (this.dungeonLevel.get() & 0xff);
+        outBytes[0x0e] = (byte) (this.facing.get().index() & 0xff);
+        outBytes[0x10] = (byte) (this.unknown.get() & 0xff);
+        outBytes[0x11] = (byte) ((this.unknown.get() >> 8) & 0xff);
+
+        out.write(outBytes);
     }
 
     @Override
@@ -114,15 +131,24 @@ public class SaveGame {
                     .findFirst()
                     .orElse(null);
         }
+
+        public int index() {
+            return this.index;
+        }
     }
 
     static void main(String[] args) {
         final String filename = args[0];
+        SaveGame game;
         try (final RandomAccessFile f = new RandomAccessFile(filename, "r")) {
             final byte[] data = new byte[Math.toIntExact(f.length())];
             f.read(data);
-            final SaveGame game = SaveGame.from(data);
-            System.out.println(game);
+            game = SaveGame.from(data);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        try (final RandomAccessFile f = new RandomAccessFile(filename + ".out", "rw")) {
+            game.export(f);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

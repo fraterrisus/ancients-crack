@@ -11,12 +11,17 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.util.Pair;
 
+import java.io.DataOutput;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class Player {
     private final StringProperty name;
     private final StringProperty race;
+    private final IntegerProperty portraitId;
     private final ObjectProperty<Profession> profession;
     private final IntegerProperty strength;
     private final IntegerProperty intelligence;
@@ -30,18 +35,22 @@ public class Player {
     private final IntegerProperty level;
     private final IntegerProperty physicalResist;
     private final IntegerProperty magicalResist;
+    private final IntegerProperty toHitBonus;
+    private final IntegerProperty damageBonus;
     private final IntegerProperty experience;
     private final IntegerProperty dracos;
     private final ObservableList<Item> inventory;
     private final ObservableList<Item> equipment;
 
-    private Player(String name, String race, Profession profession,
+    private Player(String name, String race, int portraitId, Profession profession,
                    int strength, int intelligence, int dexterity, int constitution, int luck,
                    int healthCur, int healthMax, int manaCur, int manaMax,
-                   int level, int physicalResist, int magicalResist, int experience, int dracos,
+                   int level, int physicalResist, int magicalResist,
+                   int toHitBonus, int damageBonus, int experience, int dracos,
                    List<Item> inventory, List<Item> equipment) {
         this.name = new SimpleStringProperty(name);
         this.race = new SimpleStringProperty(race);
+        this.portraitId = new SimpleIntegerProperty(portraitId);
         this.profession = new SimpleObjectProperty<>(profession);
         this.strength = new SimpleIntegerProperty(strength);
         this.intelligence = new SimpleIntegerProperty(intelligence);
@@ -55,6 +64,8 @@ public class Player {
         this.level = new SimpleIntegerProperty(level);
         this.physicalResist = new SimpleIntegerProperty(physicalResist);
         this.magicalResist = new SimpleIntegerProperty(magicalResist);
+        this.toHitBonus = new SimpleIntegerProperty(toHitBonus);
+        this.damageBonus = new SimpleIntegerProperty(damageBonus);
         this.experience = new SimpleIntegerProperty(experience);
         this.dracos = new SimpleIntegerProperty(dracos);
         this.inventory = FXCollections.observableList(inventory);
@@ -131,16 +142,18 @@ public class Player {
     
     public static Player from(byte[] data, int offset) {
         final StringBuilder nameBuilder = new StringBuilder();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < 10; i++) {
             if (data[offset + i] == 0) break;
             nameBuilder.appendCodePoint(data[offset + i]);
         }
 
         final StringBuilder raceBuilder = new StringBuilder();
-        for (int i = 0; i < 9; i++) {
+        for (int i = 0; i < 8; i++) {
             if (data[offset + 0xa + i] == 0) break;
             raceBuilder.appendCodePoint(data[offset + 0xa + i]);
         }
+
+        final int portraitId = FileUtils.readWord(data, offset + 0x012);
 
         final Profession profession = Profession.ofIndex(FileUtils.readWord(data, offset + 0x016));
 
@@ -158,8 +171,9 @@ public class Player {
         final int physicalResist = FileUtils.readWord(data, offset + 0x2c);
         final int magicalResist = FileUtils.readWord(data, offset + 0x2e);
 
-        final int experience = FileUtils.readWord(data, offset + 0x34);
-
+        final int toHitBonus = FileUtils.readWord(data, offset + 0x30);
+        final int damageBonus = FileUtils.readWord(data, offset + 0x32);
+        final int experience = FileUtils.readQuad(data, offset + 0x34);
         final int dracos = FileUtils.readWord(data, offset + 0x38);
 
         final List<Item> inventory = new ArrayList<>();
@@ -174,6 +188,7 @@ public class Player {
         return new Player(
                 nameBuilder.toString(),
                 raceBuilder.toString(),
+                portraitId,
                 profession,
                 strength,
                 intelligence,
@@ -184,10 +199,54 @@ public class Player {
                 manaCur, manaMax,
                 level,
                 physicalResist, magicalResist,
-                experience,
-                dracos,
+                toHitBonus, damageBonus,
+                experience, dracos,
                 inventory, equipment
         );
+    }
+
+    public void export(DataOutput out) throws IOException {
+        final byte[] outBytes = new byte[58];
+        for (int i = 0; i < 58; i++) outBytes[i] = 0;
+
+        final byte[] nameBytes = this.name.get().toLowerCase().getBytes(StandardCharsets.UTF_8);
+        System.arraycopy(nameBytes, 0, outBytes, 0, Integer.min(10, nameBytes.length));
+
+        final byte[] raceBytes = this.race.get().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+        System.arraycopy(raceBytes, 0, outBytes, 10, Integer.min(8, raceBytes.length));
+
+        outBytes[0x012] = (byte) (this.portraitId.get() & 0xff);
+        outBytes[0x013] = (byte) ((this.portraitId.get() >> 8) & 0xff);
+        outBytes[0x016] = (byte) (this.profession.get().index() & 0xff);
+        outBytes[0x018] = (byte) (this.strength.get() & 0xff);
+        outBytes[0x01a] = (byte) (this.intelligence.get() & 0xff);
+        outBytes[0x01c] = (byte) (this.dexterity.get() & 0xff);
+        outBytes[0x01e] = (byte) (this.constitution.get() & 0xff);
+        outBytes[0x020] = (byte) (this.luck.get() & 0xff);
+        outBytes[0x022] = (byte) (this.healthCur.get() & 0xff);
+        outBytes[0x023] = (byte) ((this.healthCur.get() >> 8) & 0xff);
+        outBytes[0x024] = (byte) (this.healthMax.get() & 0xff);
+        outBytes[0x025] = (byte) ((this.healthMax.get() >> 8) & 0xff);
+        outBytes[0x026] = (byte) (this.manaCur.get() & 0xff);
+        outBytes[0x027] = (byte) ((this.manaCur.get() >> 8) & 0xff);
+        outBytes[0x028] = (byte) (this.manaMax.get() & 0xff);
+        outBytes[0x029] = (byte) ((this.manaMax.get() >> 8) & 0xff);
+        outBytes[0x02a] = (byte) (this.level.get() & 0xff);
+        outBytes[0x02c] = (byte) (this.physicalResist.get() & 0xff);
+        outBytes[0x02e] = (byte) (this.magicalResist.get() & 0xff);
+        outBytes[0x030] = (byte) (this.toHitBonus.get() & 0xff);
+        outBytes[0x032] = (byte) (this.damageBonus.get() & 0xff);
+        outBytes[0x034] = (byte) (this.experience.get() & 0xff);
+        outBytes[0x035] = (byte) ((this.experience.get() >> 8) & 0xff);
+        outBytes[0x036] = (byte) ((this.experience.get() >> 16) & 0xff);
+        outBytes[0x037] = (byte) ((this.experience.get() >> 24) & 0xff);
+        outBytes[0x038] = (byte) (this.dracos.get() & 0xff);
+        outBytes[0x039] = (byte) ((this.dracos.get() >> 8) & 0xff);
+
+        out.write(outBytes);
+
+        for (Item item : this.inventory) item.export(out);
+        for (Item item : this.equipment) item.export(out);
     }
 
     @Override

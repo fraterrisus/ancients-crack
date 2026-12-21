@@ -9,6 +9,14 @@ public class FileUtils {
         return ((data[offset + 1] & 0xff) << 8) | (data[offset] & 0xff);
     }
 
+    public static int readQuad(byte[] data, int offset) {
+        int value = 0;
+        for (int i = 0; i < 4; i++) {
+            value = value | ((data[offset + i] & 0xff) << (8 * i));
+        }
+        return value;
+    }
+
     public static String reformat(String raw) {
         if (raw.isBlank()) return "—";
         final StringBuilder formatted = new StringBuilder();
