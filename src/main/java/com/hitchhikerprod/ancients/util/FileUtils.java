@@ -1,5 +1,7 @@
 package com.hitchhikerprod.ancients.util;
 
+import javafx.scene.paint.Color;
+
 import java.awt.geom.AffineTransform;
 import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
@@ -33,6 +35,17 @@ public class FileUtils {
             }
         }
         return formatted.toString();
+    }
+
+    /**
+     * Converts a Color into an ARGB integer.
+     */
+    public static int convertColor(Color c) {
+        int v = 0xff000000;
+        v = v | ((int) (256 * c.getRed())) << 16;
+        v = v | ((int) (256 * c.getGreen())) << 8;
+        v = v | ((int) (256 * c.getBlue()));
+        return v;
     }
 
     public static BufferedImage scale(final BufferedImage before, final double scale, final int type) {

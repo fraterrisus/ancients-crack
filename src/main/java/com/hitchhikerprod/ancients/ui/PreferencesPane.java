@@ -65,15 +65,20 @@ public class PreferencesPane {
 
         final InputStream folderImageData = Objects.requireNonNull(getClass().getResourceAsStream("open-folder.png"));
         final Image folderImage = new Image(folderImageData, 16, 16, true, true);
+        final Button pickFolderButton = new Button();
+        pickFolderButton.setGraphic(new ImageView(folderImage));
+        pickFolderButton.setOnAction(_ -> this.runFileChooser(gameDataPathProperty));
 
-        final Button gameDataPathButton = new Button();
-        gameDataPathButton.setGraphic(new ImageView(folderImage));
-        gameDataPathButton.setOnAction(_ -> this.runFileChooser(gameDataPathProperty));
+        final InputStream reloadImageData = Objects.requireNonNull(getClass().getResourceAsStream("cycle.png"));
+        final Image reloadImage = new Image(reloadImageData, 16, 16, true, true);
+        final Button reloadButton = new Button();
+        reloadButton.setGraphic(new ImageView(reloadImage));
+        reloadButton.setOnAction(_ -> app.refreshData());
 
         final Label gameDataPathValue = new Label("not loaded");
         gameDataPathValue.textProperty().bindBidirectional(gameDataPathProperty);
 
-        final HBox gameDataPathBox = new HBox(gameDataPathButton, gameDataPathValue);
+        final HBox gameDataPathBox = new HBox(reloadButton, pickFolderButton, gameDataPathValue);
         gameDataPathBox.setAlignment(Pos.CENTER_LEFT);
         gameDataPathBox.setSpacing(10.0);
 

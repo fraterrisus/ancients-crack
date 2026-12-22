@@ -29,7 +29,7 @@ public class AncientsApp extends Application {
         final AppPreferences appPrefs = AppPreferences.getInstance();
         setUISize(appPrefs.uiSizeProperty().get());
         appPrefs.uiSizeProperty().addListener((obs, oVal, nVal) -> setUISize(nVal));
-        appPrefs.gameDataPathProperty().addListener((obs, oVal, nVal) -> root.needsRefresh());
+        appPrefs.gameDataPathProperty().addListener((obs, oVal, nVal) -> refreshData());
 
         this.stage.setTitle("Ancients 1 Editor");
         this.stage.setScene(scene);
@@ -49,6 +49,11 @@ public class AncientsApp extends Application {
 
     public void setError(String msg) {
         this.root.setError(msg);
+    }
+
+    public void refreshData() {
+        this.root.needsRefresh();
+        setError("Cache cleared.");
     }
 
     private void setUISize(String size) {
