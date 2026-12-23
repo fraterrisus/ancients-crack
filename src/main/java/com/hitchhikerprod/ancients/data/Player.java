@@ -80,6 +80,8 @@ public class Player {
         return this.race;
     }
 
+    public IntegerProperty portraitProperty() { return this.portraitId; }
+
     public IntegerProperty levelProperty() {
         return this.level;
     }

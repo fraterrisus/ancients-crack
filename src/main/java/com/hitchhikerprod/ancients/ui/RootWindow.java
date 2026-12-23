@@ -37,10 +37,6 @@ public class RootWindow {
         return root;
     }
 
-    public void setStylesheets(URL url) {
-        this.root.getStylesheets().add(url.toExternalForm());
-    }
-
     public void setError(String msg) {
         this.status.setText(msg);
     }

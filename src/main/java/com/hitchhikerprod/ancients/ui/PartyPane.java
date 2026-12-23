@@ -5,20 +5,26 @@ import com.hitchhikerprod.ancients.data.Item;
 import com.hitchhikerprod.ancients.data.Player;
 import com.hitchhikerprod.ancients.data.Profession;
 import com.hitchhikerprod.ancients.data.SaveGame;
-import com.hitchhikerprod.ancients.tasks.LoadSaveGameTask;
+import com.hitchhikerprod.ancients.tasks.LoadPartyDataTask;
 import com.hitchhikerprod.ancients.util.AppPreferences;
 import com.hitchhikerprod.ancients.util.Clipboard;
 import com.hitchhikerprod.ancients.util.Clippable;
 import com.hitchhikerprod.ancients.util.EnumFormat;
 import com.hitchhikerprod.ancients.util.FileUtils;
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.StringBinding;
+import javafx.beans.property.IntegerProperty;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
@@ -29,13 +35,18 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
-public class PartyPane extends AbstractPane<SaveGame> {
-    private static final List<String> EQUIPMENT_SLOTS = List.of("Left Hand", "Right Hand", "Body Armor", "Hands", "Feet", "Head", "Belt");
+public class PartyPane extends AbstractPane<PartyPane.PartyData> {
+    public record PartyData(SaveGame saveGame, Map<Integer, Image> portraits, List<Integer> portraitIds) {}
+
+    private static final List<String> EQUIPMENT_SLOTS =
+            List.of("Left Hand", "Right Hand", "Body Armor", "Hands", "Feet", "Head", "Belt");
+
     private TabPane tabPane;
 
-    private SaveGame data;
+    private PartyData data;
     private LocationFields locationFields;
     private final List<PlayerFields> playerFields;
     private ItemFields itemFields;
@@ -49,30 +60,31 @@ public class PartyPane extends AbstractPane<SaveGame> {
     }
 
     @Override
-    protected Task<SaveGame> getTask(String path) {
-        if (Objects.nonNull(data)) {
-            locationFields.unbind(data);
+    protected Task<PartyData> getTask(String path) {
+        if (Objects.nonNull(this.data)) {
+            locationFields.unbind(this.data.saveGame);
             for (int i = 0; i < 4; i++) {
-                playerFields.get(i).unbind(data.players().get(i));
+                playerFields.get(i).unbind(this.data.saveGame.players().get(i));
             }
         }
-        return new LoadSaveGameTask(path);
+        return new LoadPartyDataTask(path);
     }
 
     @Override
-    protected void loadData(SaveGame data) {
+    protected void loadData(PartyData data) {
         this.data = data;
 
         final ObservableList<Tab> tabs = tabPane.getTabs();
-        final ObservableList<Player> players = data.players();
+        final ObservableList<Player> players = this.data.saveGame.players();
         for (int i = 0; i < 4; i++) {
             final Tab tab = tabs.get(i + 1);
             tab.setText(FileUtils.reformat(players.get(i).nameProperty().get()));
+            // tab.setGraphic(new ImageView(data.portraits.get(players.get(i).portraitProperty().get())));
         }
 
-        locationFields.bind(data);
+        locationFields.bind(this.data.saveGame);
         for (int i = 0; i < 4; i++) {
-            final Player player = data.players().get(i);
+            final Player player = this.data.saveGame.players().get(i);
             final PlayerFields fields = playerFields.get(i);
             fields.bind(player);
             for (int j = 0; j < 12; j++) {
@@ -145,7 +157,7 @@ public class PartyPane extends AbstractPane<SaveGame> {
         saveButton.setOnAction((_) -> {
             final String path = AppPreferences.getInstance().gameDataPathProperty().get();
             try (final RandomAccessFile f = new RandomAccessFile(path + "/SAVEGAME.DTA.out", "rw")) {
-                this.data.export(f);
+                this.data.saveGame.export(f);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -397,6 +409,22 @@ public class PartyPane extends AbstractPane<SaveGame> {
 
         // ******
 
+        final HBox portraitSection = new HBox(new Label("Portrait"));
+        portraitSection.getStyleClass().add("section-header");
+        grid.add(portraitSection, 2, 8);
+        GridPane.setColumnSpan(portraitSection, 2);        
+        
+        final ImageView portraitView = new ImageView();
+        final Button prevPortraitButton = new Button("<");
+        final Button nextPortraitButton = new Button(">");
+        final HBox portraitBox = new HBox(prevPortraitButton, portraitView, nextPortraitButton);
+        portraitBox.setAlignment(Pos.CENTER_LEFT);
+        GridPane.setColumnSpan(portraitBox, 2);
+        GridPane.setRowSpan(portraitBox, 4);
+        grid.add(portraitBox, 2, 9);
+
+        // ******
+
         final HBox equipmentSection = new HBox(new Label("Equipment"));
         equipmentSection.getStyleClass().add("section-header");
         grid.add(equipmentSection, 4, 0);
@@ -416,7 +444,8 @@ public class PartyPane extends AbstractPane<SaveGame> {
         }
 
         this.playerFields.add(new PlayerFields(nameTF, raceTF, professionMB, levelTF, strTF, intTF, dexTF, conTF, lukTF,
-                healthCurTF, healthMaxTF, manaCurTF, manaMaxTF, phyTF, magTF, xpTF, dracosTF, inventoryButtons, equipmentButtons));
+                healthCurTF, healthMaxTF, manaCurTF, manaMaxTF, phyTF, magTF, xpTF, dracosTF,
+                inventoryButtons, equipmentButtons, portraitView, prevPortraitButton, nextPortraitButton));
 
         return grid;
     }
@@ -473,12 +502,97 @@ public class PartyPane extends AbstractPane<SaveGame> {
         }
     };
 
-    private record PlayerFields(TextField name, TextField race, MenuButton profession, TextField level,
-                                TextField strength, TextField intelligence, TextField dexterity, TextField constitution,
-                                TextField luck,
-                                TextField healthCur, TextField healthMax, TextField manaCur, TextField manaMax,
-                                TextField phyResist, TextField magResist, TextField experience, TextField dracos,
-                                List<Button> inventoryButtons, List<Button> equipmentButtons) {
+    private final class PlayerFields {
+        private final TextField name;
+        private final TextField race;
+        private final MenuButton profession;
+        private final TextField level;
+        private final TextField strength;
+        private final TextField intelligence;
+        private final TextField dexterity;
+        private final TextField constitution;
+        private final TextField luck;
+        private final TextField healthCur;
+        private final TextField healthMax;
+        private final TextField manaCur;
+        private final TextField manaMax;
+        private final TextField phyResist;
+        private final TextField magResist;
+        private final TextField experience;
+        private final TextField dracos;
+        private final List<Button> inventoryButtons;
+        private final List<Button> equipmentButtons;
+        private final ImageView portrait;
+        private final Button prevPortrait;
+        private final Button nextPortrait;
+
+        private PlayerFields(TextField name, TextField race, MenuButton profession, TextField level,
+                             TextField strength, TextField intelligence, TextField dexterity, TextField constitution,
+                             TextField luck,
+                             TextField healthCur, TextField healthMax, TextField manaCur, TextField manaMax,
+                             TextField phyResist, TextField magResist, TextField experience, TextField dracos,
+                             List<Button> inventoryButtons, List<Button> equipmentButtons,
+                             ImageView portrait, Button prevPortrait, Button nextPortrait) {
+            this.name = name;
+            this.race = race;
+            this.profession = profession;
+            this.level = level;
+            this.strength = strength;
+            this.intelligence = intelligence;
+            this.dexterity = dexterity;
+            this.constitution = constitution;
+            this.luck = luck;
+            this.healthCur = healthCur;
+            this.healthMax = healthMax;
+            this.manaCur = manaCur;
+            this.manaMax = manaMax;
+            this.phyResist = phyResist;
+            this.magResist = magResist;
+            this.experience = experience;
+            this.dracos = dracos;
+            this.inventoryButtons = inventoryButtons;
+            this.equipmentButtons = equipmentButtons;
+            this.portrait = portrait;
+            this.prevPortrait = prevPortrait;
+            this.nextPortrait = nextPortrait;
+        }
+
+        private void portraitChangeListener(Observable obs, Number oVal, Number nVal) {
+            final Image image = data.portraits.get(nVal.intValue());
+            this.portrait.setImage(image);
+            this.portrait.setFitWidth(image.getWidth() * 3);
+            this.portrait.setPreserveRatio(true);
+            this.portrait.setSmooth(true);
+        }
+
+        private EventHandler<ActionEvent> prevPortraitHandler(Player player) {
+            return (_) -> {
+                final IntegerProperty property = player.portraitProperty();
+                int index = data.portraitIds.indexOf(property.get());
+
+                // Rotate, but skip index 0 (dead player portrait)
+                if (index == -1) index = 1;
+                else if (index <= 1) index = data.portraitIds.size() - 1;
+                else index = index - 1;
+
+                property.set(data.portraitIds.get(index));
+            };
+        }
+
+        private EventHandler<ActionEvent> nextPortraitHandler(Player player) {
+            return (_) -> {
+                final IntegerProperty property = player.portraitProperty();
+                int index = data.portraitIds.indexOf(property.get());
+
+                // Rotate, but skip index 0 (dead player portrait)
+                if (index == -1) index = 0;
+                else index = index + 1;
+                if (index == data.portraitIds.size()) index = 1;
+
+                property.set(data.portraitIds.get(index));
+            };
+        }
+
         public void bind(Player player) {
             final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
             integerFormat.setGroupingUsed(false);
@@ -507,19 +621,24 @@ public class PartyPane extends AbstractPane<SaveGame> {
             for (int i = 0; i < 12; i++) {
                 final Item item = inventory.get(i);
                 final Button button = inventoryButtons.get(i);
-                button.textProperty().bind(
-                        Bindings.createStringBinding(() -> FileUtils.reformat(item.nameProperty().get()),
-                                item.nameProperty()));
+                final StringBinding stringBinding = Bindings.createStringBinding(
+                        () -> FileUtils.reformat(item.nameProperty().get()), item.nameProperty());
+                button.textProperty().bind(stringBinding);
             }
 
             final ObservableList<Item> equipment = player.equipment();
             for (int i = 0; i < 7; i++) {
                 final Item item = equipment.get(i);
                 final Button button = equipmentButtons.get(i);
-                button.textProperty().bind(
-                        Bindings.createStringBinding(() -> FileUtils.reformat(item.nameProperty().get()),
-                                item.nameProperty()));
+                final StringBinding stringBinding = Bindings.createStringBinding(
+                        () -> FileUtils.reformat(item.nameProperty().get()), item.nameProperty());
+                button.textProperty().bind(stringBinding);
             }
+
+            player.portraitProperty().addListener(this::portraitChangeListener);
+            portraitChangeListener(null, null, player.portraitProperty().get());
+            prevPortrait.setOnAction(prevPortraitHandler(player));
+            nextPortrait.setOnAction(nextPortraitHandler(player));
         }
 
         public void unbind(Player player) {
@@ -544,6 +663,9 @@ public class PartyPane extends AbstractPane<SaveGame> {
             dracos.textProperty().unbindBidirectional(player.dracosProperty());
             inventoryButtons.forEach(b -> b.textProperty().unbind());
             equipmentButtons.forEach(b -> b.textProperty().unbind());
+            player.portraitProperty().removeListener(this::portraitChangeListener);
+            prevPortrait.setOnAction(null);
+            nextPortrait.setOnAction(null);
         }
     }
 

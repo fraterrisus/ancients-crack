@@ -20,6 +20,10 @@ public class MapsPane extends AbstractPane<List<Image>> {
 
     @Override
     protected Task<List<Image>> getTask(String path) {
+        final ObservableList<Tab> tabs = this.tabPane.getTabs();
+        for (int i = 0; i < 10; i++) {
+            tabs.get(i).setContent(null);
+        }
         return new LoadMapsTask(path);
     }
 

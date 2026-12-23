@@ -1,8 +1,14 @@
 package com.hitchhikerprod.ancients.util;
 
+import javafx.scene.image.Image;
+
+import javax.imageio.ImageIO;
 import java.awt.geom.AffineTransform;
 import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 public class FileUtils {
     public static int readByte(byte[] data, int offset) {
@@ -65,5 +71,13 @@ public class FileUtils {
         AffineTransformOp scaleOp = new AffineTransformOp(scaleInstance, type);
         scaleOp.filter(before, after);
         return after;
+    }
+
+    public static Image convertImage(BufferedImage inputImage) throws IOException {
+        final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+        ImageIO.write(inputImage, "png", outputStream);
+        final ByteArrayInputStream inputStream = new ByteArrayInputStream(outputStream.toByteArray());
+        final Image outputImage = new Image(inputStream);
+        return outputImage;
     }
 }
