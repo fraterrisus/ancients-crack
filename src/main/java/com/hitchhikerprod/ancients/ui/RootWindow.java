@@ -9,12 +9,12 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.util.Pair;
 
 import java.lang.reflect.InvocationTargetException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class RootWindow {
     private final BorderPane root;
@@ -49,11 +49,12 @@ public class RootWindow {
         this.panes.forEach(AbstractPane::needsRefresh);
     }
 
-    private static final Map<String, Class<? extends AbstractPane<?>>> TABS = Map.of(
-            "Party", PartyPane.class,
-            "Monsters", MonstersPane.class,
-            "Spells", SpellsPane.class,
-            "Items", ItemsPane.class
+    private static final List<Pair<String, Class<? extends AbstractPane<?>>>> TABS = List.of(
+            new Pair<>("Party", PartyPane.class),
+            new Pair<>("Items", ItemsPane.class),
+            new Pair<>("Maps", MapsPane.class),
+            new Pair<>("Monsters", MonstersPane.class),
+            new Pair<>("Spells", SpellsPane.class)
     );
 
     private Node buildTabPane() {
@@ -69,7 +70,7 @@ public class RootWindow {
         prefsTab.setOnSelectionChanged(ev -> setError(""));
         tabs.add(prefsTab);
 
-        for (var entry : TABS.entrySet()) {
+        for (var entry : TABS) {
             try {
                 final AbstractPane<?> pane = entry.getValue()
                         .getDeclaredConstructor(AncientsApp.class)
