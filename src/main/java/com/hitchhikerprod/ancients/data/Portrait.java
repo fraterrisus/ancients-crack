@@ -1,6 +1,7 @@
 package com.hitchhikerprod.ancients.data;
 
 import com.hitchhikerprod.ancients.util.FileUtils;
+import javafx.scene.image.Image;
 
 import javax.imageio.ImageIO;
 import java.awt.image.AffineTransformOp;
@@ -8,6 +9,8 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Portrait {
     private int xdim;
@@ -35,6 +38,23 @@ public class Portrait {
         }
 
         return new Portrait(pixels, xdim, ydim, palette);
+    }
+
+    public static Map<Integer, Image> mapFrom(String portraitPath, Palette palette) throws IOException {
+        final Map<Integer, Image> portraits = new HashMap<>();
+        try (final RandomAccessFile f = new RandomAccessFile(portraitPath, "r")) {
+            final int fileSize = Math.toIntExact(f.length());
+            final byte[] data = new byte[fileSize];
+            f.readFully(data);
+            int pointer = 0x02;
+            while (pointer < fileSize) {
+                final Portrait portrait = from(data, pointer, palette);
+                final Image image = FileUtils.convertImage(portrait.toImage());
+                portraits.put(pointer, image);
+                pointer += portrait.size();
+            }
+        }
+        return portraits;
     }
 
     public BufferedImage toImage() {

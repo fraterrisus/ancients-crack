@@ -2,6 +2,8 @@ package com.hitchhikerprod.ancients.data;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.RandomAccessFile;
 
 public class Palette {
     private final Color[] colors;
@@ -37,6 +39,16 @@ public class Palette {
         } catch (IndexOutOfBoundsException e) {
             throw new IllegalArgumentException("Palettes must have 256 colors");
         }
+    }
+
+    public static Palette from(String path) throws IOException {
+        final Palette palette;
+        try (final RandomAccessFile f = new RandomAccessFile(path, "r")) {
+            final byte[] data = new byte[Math.toIntExact(f.length())];
+            f.readFully(data);
+            palette = from(data, 0);
+        }
+        return palette;
     }
 
     public Color get(int index) {
