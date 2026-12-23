@@ -1,5 +1,7 @@
 package com.hitchhikerprod.ancients.util;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
@@ -21,6 +23,9 @@ public class AppPreferences {
     private static final String UI_SIZE_PATH = "ui.size";
     private final StringProperty uiSize = new SimpleStringProperty();
 
+    private static final String SHOW_ICONS_PATH = "ui.icons";
+    private final BooleanProperty showIcons = new SimpleBooleanProperty();
+
     private final Preferences onDisk = Preferences.userRoot().node(NODE_NAME);
 
     private AppPreferences() {
@@ -35,6 +40,12 @@ public class AppPreferences {
             if (Objects.isNull(nVal)) onDisk.remove(UI_SIZE_PATH);
             else onDisk.put(UI_SIZE_PATH, nVal);
         });
+
+        showIcons.set(onDisk.getBoolean(SHOW_ICONS_PATH, false));
+        showIcons.addListener((obs, oVal, nVal) -> {
+            if (Objects.isNull(nVal)) onDisk.remove(SHOW_ICONS_PATH);
+            else onDisk.putBoolean(SHOW_ICONS_PATH, nVal);
+        });
     }
 
     public StringProperty gameDataPathProperty() {
@@ -44,4 +55,6 @@ public class AppPreferences {
     public StringProperty uiSizeProperty() {
         return uiSize;
     }
+
+    public BooleanProperty showIconsProperty() { return showIcons; }
 }

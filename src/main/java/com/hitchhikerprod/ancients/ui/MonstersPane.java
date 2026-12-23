@@ -3,6 +3,7 @@ package com.hitchhikerprod.ancients.ui;
 import com.hitchhikerprod.ancients.AncientsApp;
 import com.hitchhikerprod.ancients.data.Monster;
 import com.hitchhikerprod.ancients.tasks.LoadMonsterDataTask;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -47,7 +48,7 @@ public class MonstersPane extends AbstractPane<MonstersPane.MonsterData> {
 
         final ObservableList<TableColumn<Monster, ?>> columns = table.getColumns();
 
-        final TableColumn<Monster, Integer> portraitCol = new TableColumn<>();
+        final TableColumn<Monster, Integer> portraitCol = new TableColumn<>("Portrait");
         portraitCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().portraitId));
         portraitCol.setCellFactory(
                 col -> new TableCell<>() {
@@ -65,6 +66,7 @@ public class MonstersPane extends AbstractPane<MonstersPane.MonsterData> {
                     }
                 }
         );
+        portraitCol.visibleProperty().bindBidirectional(AppPreferences.getInstance().showIconsProperty());
         columns.add(portraitCol);
 
         final TableColumn<Monster, String> nameCol = new TableColumn<>("Name");

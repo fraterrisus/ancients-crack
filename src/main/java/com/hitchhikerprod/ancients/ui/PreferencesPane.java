@@ -2,6 +2,7 @@ package com.hitchhikerprod.ancients.ui;
 
 import com.hitchhikerprod.ancients.AncientsApp;
 import com.hitchhikerprod.ancients.util.AppPreferences;
+import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.StringProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -44,10 +45,13 @@ public class PreferencesPane {
         final AppPreferences prefs = AppPreferences.getInstance();
         final StringProperty gameDataPathProperty = prefs.gameDataPathProperty();
         final StringProperty uiSizeProperty = prefs.uiSizeProperty();
+        final BooleanProperty showIconsProperty = prefs.showIconsProperty();
 
         final GridPane grid = new GridPane();
         grid.getStyleClass().add("grid-pane");
         int row = 0;
+
+        // *****
 
         final Label sizeLabel = new Label("Interface size");
         sizeLabel.getStyleClass().add(PREF_LABEL);
@@ -59,6 +63,8 @@ public class PreferencesPane {
         sizeMB.textProperty().bindBidirectional(uiSizeProperty);
         final HBox sizeBox = new HBox(sizeMB);
         grid.addRow(row++, sizeLabel, sizeBox);
+
+        // *****
 
         final Label gameDataPathLabel = new Label("Path to game data");
         gameDataPathLabel.getStyleClass().add(PREF_LABEL);
@@ -85,6 +91,21 @@ public class PreferencesPane {
         gameDataPathBox.setSpacing(10.0);
 
         grid.addRow(row++, gameDataPathLabel, gameDataPathBox);
+
+        // *****
+
+        final Label portraitLabel = new Label("Show Portraits");
+        portraitLabel.setTooltip(new Tooltip("Expands data tables to show portraits; disable to compact tables"));
+        portraitLabel.getStyleClass().add(PREF_LABEL);
+
+        final CheckBox portraitCB = new CheckBox();
+        portraitCB.selectedProperty().bindBidirectional(showIconsProperty);
+
+        final HBox portraitBox = new HBox(portraitCB);
+        portraitBox.setAlignment(Pos.CENTER_LEFT);
+        portraitBox.setSpacing(10.0);
+
+        grid.addRow(row++, portraitLabel, portraitBox);
 
         return grid;
     }
