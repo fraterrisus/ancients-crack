@@ -48,26 +48,37 @@ public class Portrait {
         return image;
     }
 
+    public int size() {
+        return 4 + (xdim * ydim);
+    }
+
     static void main(String[] args) {
         final String path = args[0];
 
         final Palette palette;
-        try (final RandomAccessFile f = new RandomAccessFile(path + "/P.PAL", "r")) {
+        try (final RandomAccessFile f = new RandomAccessFile(path + "/PALETTE.PAL", "r")) {
             final byte[] data = new byte[Math.toIntExact(f.length())];
             f.readFully(data);
             palette = Palette.from(data, 0);
-            ImageIO.write(FileUtils.scale(palette.toImage(), 4, AffineTransformOp.TYPE_NEAREST_NEIGHBOR),
-                    "png", new File(path + "/palette.png"));
+//            ImageIO.write(FileUtils.scale(palette.toImage(), 4, AffineTransformOp.TYPE_NEAREST_NEIGHBOR),
+//                    "png", new File(path + "/palette.png"));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
         try (final RandomAccessFile f = new RandomAccessFile(path + "/PORTRAIT.BIN", "r")) {
-            final byte[] data = new byte[Math.toIntExact(f.length())];
+            final int fileSize = Math.toIntExact(f.length());
+            final byte[] data = new byte[fileSize];
             f.readFully(data);
-            final Portrait p = Portrait.from(data, 0x675e, palette);
-            ImageIO.write(FileUtils.scale(p.toImage(), 4, AffineTransformOp.TYPE_NEAREST_NEIGHBOR),
-                    "png", new File(path + "/portrait.png"));
+            int pointer = 0x02;
+            int index = 1;
+            while (pointer < fileSize) {
+                final Portrait p = Portrait.from(data, pointer, palette);
+                pointer += p.size();
+                final String filename = String.format("%s/portrait%02d.png", path, index++);
+                ImageIO.write(FileUtils.scale(p.toImage(), 4, AffineTransformOp.TYPE_NEAREST_NEIGHBOR),
+                        "png", new File(filename));
+            }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

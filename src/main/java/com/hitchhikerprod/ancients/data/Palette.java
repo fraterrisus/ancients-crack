@@ -7,11 +7,11 @@ public class Palette {
     private final Color[] colors;
 
     /* color map
-        0x1c = #494949
-        0x1d = #383838
-        0x1e = #2c2c2c
-        0x3c = #e76d00
-        0x3d = #cf6100
+        0x1c (28) = #494949
+        0x1d      = #383838
+        0x1e      = #2c2c2c
+        0x3c (60) = #e76d00 (231, 109, 000)
+        0x3d (61) = #cf6100
      */
 
     private Palette(Color[] colors) {
@@ -25,9 +25,12 @@ public class Palette {
             final Color[] colors = new Color[256];
             int pointer = offset;
             for (int i = 0; i < 256; i++) {
-                int red = 0xff & data[pointer++];
-                int green = 0xff & data[pointer++];
-                int blue = 0xff & data[pointer++];
+                // The VGA standard DAC was 6x3 = 18 bits
+                // Numbers stored in this palette format are sign extended (sigh) 6b numbers
+                // Which we renormalize (0,63) -> (0,255)
+                int red = (0x3f & data[pointer++]) << 2;
+                int green = (0x3f & data[pointer++]) << 2;
+                int blue = (0x3f & data[pointer++]) << 2;
                 colors[i] = new Color(red, green, blue);
             }
             return new Palette(colors);
