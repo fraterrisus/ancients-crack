@@ -66,7 +66,7 @@ public class Portrait {
             throw new RuntimeException(e);
         }
 
-        try (final RandomAccessFile f = new RandomAccessFile(path + "/MONSTER.BIN", "r")) {
+        try (final RandomAccessFile f = new RandomAccessFile(path + "/SPLAT.BIN", "r")) {
             final int fileSize = Math.toIntExact(f.length());
             final byte[] data = new byte[fileSize];
             f.readFully(data);
@@ -75,7 +75,7 @@ public class Portrait {
             while (pointer < fileSize) {
                 final Portrait p = Portrait.from(data, pointer, palette);
                 pointer += p.size();
-                final String filename = String.format("%s/MONSTER.BIN.png/image%02d.png", path, index++);
+                final String filename = String.format("%s/image%02d.png", path, index++);
                 ImageIO.write(FileUtils.scale(p.toImage(), 4, AffineTransformOp.TYPE_NEAREST_NEIGHBOR),
                         "png", new File(filename));
             }

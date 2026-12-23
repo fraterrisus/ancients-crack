@@ -67,12 +67,14 @@ public class PreferencesPane {
         final Image folderImage = new Image(folderImageData, 16, 16, true, true);
         final Button pickFolderButton = new Button();
         pickFolderButton.setGraphic(new ImageView(folderImage));
+        pickFolderButton.setTooltip(new Tooltip("Choose new directory"));
         pickFolderButton.setOnAction(_ -> this.runFileChooser(gameDataPathProperty));
 
         final InputStream reloadImageData = Objects.requireNonNull(getClass().getResourceAsStream("cycle.png"));
         final Image reloadImage = new Image(reloadImageData, 16, 16, true, true);
         final Button reloadButton = new Button();
         reloadButton.setGraphic(new ImageView(reloadImage));
+        reloadButton.setTooltip(new Tooltip("Reload all data from disk"));
         reloadButton.setOnAction(_ -> app.refreshData());
 
         final Label gameDataPathValue = new Label("not loaded");

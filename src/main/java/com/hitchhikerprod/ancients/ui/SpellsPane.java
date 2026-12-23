@@ -10,6 +10,7 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -38,9 +39,11 @@ public class SpellsPane extends AbstractPane<List<List<Spell>>> {
 
     @Override
     protected Parent build() {
-        final Label priestLabel = new Label("Priest Spells");
+        final HBox priestLabel = new HBox(new Label("Priest Spells"));
+        priestLabel.getStyleClass().add("section-header");
         this.priestTable = new TableView<>();
-        final Label wizardLabel = new Label("Wizard Spells");
+        final HBox wizardLabel = new HBox(new Label("Wizard Spells"));
+        wizardLabel.getStyleClass().add("section-header");
         this.wizardTable = new TableView<>();
         final VBox vBox = new VBox(priestLabel, priestTable, wizardLabel, wizardTable);
 
