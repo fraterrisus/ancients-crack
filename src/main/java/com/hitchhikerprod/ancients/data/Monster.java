@@ -15,7 +15,6 @@ public class Monster {
     public final int unk_18;
     public final int messageId;
     public final int portraitId;
-    public final int unk_1e;
     public final int attacksPerRound;
     public final int experience;
     public final int unk_24;
@@ -25,7 +24,7 @@ public class Monster {
     public final int id;
 
     private Monster(String name, int hitDice, int maxDamage, int unk14, int unk16, int unk18, int messageId, int portraitId,
-                    int unk1e, int attacks, int experience, int unk24, int unk26, int unk28, int maxGroup, int id
+                    int attacks, int experience, int unk24, int unk26, int unk28, int maxGroup, int id
     ) {
         this.name = name;
         this.hitDice = hitDice;
@@ -37,7 +36,6 @@ public class Monster {
         this.messageId = messageId;
         // Address of portrait data?
         this.portraitId = portraitId;
-        unk_1e = unk1e;
         this.attacksPerRound = attacks;
         this.experience = experience;
         unk_24 = unk24;
@@ -61,8 +59,7 @@ public class Monster {
         final int unk_16 = FileUtils.readWord(data, offset + 0x16);
         final int unk_18 = FileUtils.readWord(data, offset + 0x18);
         final int messageId = FileUtils.readWord(data, offset + 0x1a);
-        final int portraitId = FileUtils.readWord(data, offset + 0x1c);
-        final int unk_1e = FileUtils.readWord(data, offset + 0x1e);
+        final int portraitId = FileUtils.readQuad(data, offset + 0x1c);
         final int attacks = FileUtils.readWord(data, offset + 0x20);
         final int experience = FileUtils.readWord(data, offset + 0x22);
         final int unk_24 = FileUtils.readWord(data, offset + 0x24);
@@ -72,7 +69,7 @@ public class Monster {
         final int id = FileUtils.readWord(data, offset + 0x2c);
 
         return new Monster(nameBuilder.toString(), hitDice, damage, unk_14, unk_16, unk_18, messageId, portraitId,
-                unk_1e, attacks, experience, unk_24, unk_26, unk_28, maxGroup, id);
+                attacks, experience, unk_24, unk_26, unk_28, maxGroup, id);
     }
 
     static void main(String[] args) {
@@ -84,16 +81,16 @@ public class Monster {
 
             // 0x16 and 0x18 might be physical/magical resistance
 
-            System.out.format("%2s %-16s  %4s %3s %3s  %4s  %4s  %4s  %4s  %4s  %4s  %4s  %4s  %1s  %4s  %6s\n",
-                    "ID", "Name", "HD", "Att", "Dmg", "AC?", "PRs?", "MRs?", "0x1e",
+            System.out.format("%2s %-16s  %4s %3s %3s  %4s  %4s  %4s  %4s  %4s  %4s  %4s  %1s  %4s  %8s\n",
+                    "ID", "Name", "HD", "Att", "Dmg", "AC?", "PRs?", "MRs?",
                     "XP", "0x24", "0x26", "0x28", "#", "Spcl", "Icon");
 
             for (int pointer = 0; pointer < f.length(); pointer += 0x2e) {
                 final Monster mon = Monster.from(data, pointer);
                 if (Objects.isNull(mon)) continue;
-                System.out.format("%02x %-16s  %2dd8 %3d %3d    %2d    %2d    %2d  0x%02x  %4d  0x%02x  %4d  %4d  %1d  0x%02x  0x%04x\n",
+                System.out.format("%02x %-16s  %2dd8 %3d %3d    %2d    %2d    %2d  %4d  0x%02x  %4d  %4d  %1d  0x%02x  0x%06x\n",
                         mon.id, FileUtils.reformat(mon.name), mon.hitDice, mon.attacksPerRound, mon.maxDamage,
-                        mon.unk_14, mon.unk_16, mon.unk_18, mon.unk_1e,
+                        mon.unk_14, mon.unk_16, mon.unk_18,
                         mon.experience, mon.unk_24, mon.unk_26, mon.unk_28, mon.maxGroup,
                         mon.messageId, mon.portraitId);
             }

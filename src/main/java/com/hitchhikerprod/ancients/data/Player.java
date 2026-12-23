@@ -153,7 +153,7 @@ public class Player {
             raceBuilder.appendCodePoint(data[offset + 0xa + i]);
         }
 
-        final int portraitId = FileUtils.readWord(data, offset + 0x012);
+        final int portraitId = FileUtils.readQuad(data, offset + 0x012);
 
         final Profession profession = Profession.ofIndex(FileUtils.readWord(data, offset + 0x016));
 
@@ -215,33 +215,24 @@ public class Player {
         final byte[] raceBytes = this.race.get().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
         System.arraycopy(raceBytes, 0, outBytes, 10, Integer.min(8, raceBytes.length));
 
-        outBytes[0x012] = (byte) (this.portraitId.get() & 0xff);
-        outBytes[0x013] = (byte) ((this.portraitId.get() >> 8) & 0xff);
-        outBytes[0x016] = (byte) (this.profession.get().index() & 0xff);
-        outBytes[0x018] = (byte) (this.strength.get() & 0xff);
-        outBytes[0x01a] = (byte) (this.intelligence.get() & 0xff);
-        outBytes[0x01c] = (byte) (this.dexterity.get() & 0xff);
-        outBytes[0x01e] = (byte) (this.constitution.get() & 0xff);
-        outBytes[0x020] = (byte) (this.luck.get() & 0xff);
-        outBytes[0x022] = (byte) (this.healthCur.get() & 0xff);
-        outBytes[0x023] = (byte) ((this.healthCur.get() >> 8) & 0xff);
-        outBytes[0x024] = (byte) (this.healthMax.get() & 0xff);
-        outBytes[0x025] = (byte) ((this.healthMax.get() >> 8) & 0xff);
-        outBytes[0x026] = (byte) (this.manaCur.get() & 0xff);
-        outBytes[0x027] = (byte) ((this.manaCur.get() >> 8) & 0xff);
-        outBytes[0x028] = (byte) (this.manaMax.get() & 0xff);
-        outBytes[0x029] = (byte) ((this.manaMax.get() >> 8) & 0xff);
-        outBytes[0x02a] = (byte) (this.level.get() & 0xff);
-        outBytes[0x02c] = (byte) (this.physicalResist.get() & 0xff);
-        outBytes[0x02e] = (byte) (this.magicalResist.get() & 0xff);
-        outBytes[0x030] = (byte) (this.toHitBonus.get() & 0xff);
-        outBytes[0x032] = (byte) (this.damageBonus.get() & 0xff);
-        outBytes[0x034] = (byte) (this.experience.get() & 0xff);
-        outBytes[0x035] = (byte) ((this.experience.get() >> 8) & 0xff);
-        outBytes[0x036] = (byte) ((this.experience.get() >> 16) & 0xff);
-        outBytes[0x037] = (byte) ((this.experience.get() >> 24) & 0xff);
-        outBytes[0x038] = (byte) (this.dracos.get() & 0xff);
-        outBytes[0x039] = (byte) ((this.dracos.get() >> 8) & 0xff);
+        FileUtils.writeQuad(outBytes, 0x12, this.portraitId.get());
+        FileUtils.writeByte(outBytes, 0x16, this.profession.get().index());
+        FileUtils.writeWord(outBytes, 0x18, this.strength.get());
+        FileUtils.writeWord(outBytes, 0x1a, this.intelligence.get());
+        FileUtils.writeWord(outBytes, 0x1c, this.dexterity.get());
+        FileUtils.writeWord(outBytes, 0x1e, this.constitution.get());
+        FileUtils.writeWord(outBytes, 0x20, this.luck.get());
+        FileUtils.writeWord(outBytes, 0x22, this.healthCur.get());
+        FileUtils.writeWord(outBytes, 0x24, this.healthMax.get());
+        FileUtils.writeWord(outBytes, 0x26, this.manaCur.get());
+        FileUtils.writeWord(outBytes, 0x28, this.manaMax.get());
+        FileUtils.writeWord(outBytes, 0x2a, this.level.get());
+        FileUtils.writeWord(outBytes, 0x2c, this.physicalResist.get());
+        FileUtils.writeWord(outBytes, 0x2e, this.magicalResist.get());
+        FileUtils.writeWord(outBytes, 0x30, this.toHitBonus.get());
+        FileUtils.writeWord(outBytes, 0x32, this.damageBonus.get());
+        FileUtils.writeQuad(outBytes, 0x34, this.experience.get());
+        FileUtils.writeWord(outBytes, 0x38, this.dracos.get());
 
         out.write(outBytes);
 

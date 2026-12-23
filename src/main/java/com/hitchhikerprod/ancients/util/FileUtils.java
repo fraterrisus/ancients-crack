@@ -1,12 +1,14 @@
 package com.hitchhikerprod.ancients.util;
 
-import javafx.scene.paint.Color;
-
 import java.awt.geom.AffineTransform;
 import java.awt.image.AffineTransformOp;
 import java.awt.image.BufferedImage;
 
 public class FileUtils {
+    public static int readByte(byte[] data, int offset) {
+        return data[offset] & 0xff;
+    }
+
     public static int readWord(byte[] data, int offset) {
         return ((data[offset + 1] & 0xff) << 8) | (data[offset] & 0xff);
     }
@@ -17,6 +19,22 @@ public class FileUtils {
             value = value | ((data[offset + i] & 0xff) << (8 * i));
         }
         return value;
+    }
+
+    public static void writeByte(byte[] data, int offset, int value) {
+        data[offset] = (byte) (value & 0xff);
+    }
+
+    public static void writeWord(byte[] data, int offset, int value) {
+        data[offset] = (byte) (value & 0xff);
+        data[offset + 1] = (byte) ((value >> 8) & 0xff);
+    }
+
+    public static void writeQuad(byte[] data, int offset, int value) {
+        data[offset] = (byte) (value & 0xff);
+        data[offset + 1] = (byte) ((value >> 8) & 0xff);
+        data[offset + 2] = (byte) ((value >> 16) & 0xff);
+        data[offset + 3] = (byte) ((value >> 24) & 0xff);
     }
 
     public static String reformat(String raw) {
@@ -35,17 +53,6 @@ public class FileUtils {
             }
         }
         return formatted.toString();
-    }
-
-    /**
-     * Converts a Color into an ARGB integer.
-     */
-    public static int convertColor(Color c) {
-        int v = 0xff000000;
-        v = v | ((int) (256 * c.getRed())) << 16;
-        v = v | ((int) (256 * c.getGreen())) << 8;
-        v = v | ((int) (256 * c.getBlue()));
-        return v;
     }
 
     public static BufferedImage scale(final BufferedImage before, final double scale, final int type) {

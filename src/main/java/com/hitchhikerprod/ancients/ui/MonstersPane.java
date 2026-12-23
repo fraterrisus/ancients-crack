@@ -113,11 +113,6 @@ public class MonstersPane extends AbstractPane<List<Monster>> {
         unk18Col.setCellFactory(CellFactories.centeredCellFactory());
         columns.add(unk18Col);
 
-        final TableColumn<Monster, Integer> unk1eCol = new TableColumn<>("0x1e");
-        unk1eCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_1e));
-        unk1eCol.setCellFactory(CellFactories.centeredCellFactory());
-        columns.add(unk1eCol);
-
         final TableColumn<Monster, Integer> unk24Col = new TableColumn<>("0x24");
         unk24Col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().unk_24));
         unk24Col.setCellFactory(CellFactories.centeredCellFactory());

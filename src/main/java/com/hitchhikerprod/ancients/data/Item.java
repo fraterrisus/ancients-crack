@@ -137,8 +137,7 @@ public class Item implements Clippable {
         final Type type = Type.ofIndex(FileUtils.readWord(data, offset + 0x12));
         final int value = FileUtils.readWord(data, offset + 0x14);
         final int power = FileUtils.readWord(data, offset + 0x16);
-        final int portraitId = FileUtils.readWord(data, offset + 0x18);
-        // int 0x1a is always zero
+        final int portraitId = FileUtils.readQuad(data, offset + 0x18);
         final int id = FileUtils.readWord(data, offset + 0x1c);
         final int flags = FileUtils.readWord(data, offset + 0x1e);
 
@@ -168,14 +167,12 @@ public class Item implements Clippable {
             final byte[] nameBytes = this.name.get().toLowerCase().getBytes(StandardCharsets.UTF_8);
             System.arraycopy(nameBytes, 0, outBytes, 0, Integer.min(16, nameBytes.length));
 
-            outBytes[0x10] = (byte) (this.count.get() & 0xff);
-            outBytes[0x12] = (byte) (this.type.get().index() & 0xff);
-            outBytes[0x14] = (byte) (this.value.get() & 0xff);
-            outBytes[0x15] = (byte) ((this.value.get() >> 8) & 0xff);
-            outBytes[0x16] = (byte) (this.power.get() & 0xff);
-            outBytes[0x18] = (byte) (this.portraitId.get() & 0xff);
-            outBytes[0x19] = (byte) ((this.portraitId.get() >> 8) & 0xff);
-            outBytes[0x1c] = (byte) (this.id.get() & 0xff);
+            FileUtils.writeWord(outBytes, 0x10, this.count.get());
+            FileUtils.writeByte(outBytes, 0x12, this.type.get().index());
+            FileUtils.writeWord(outBytes, 0x14, this.value.get());
+            FileUtils.writeWord(outBytes, 0x16, this.power.get());
+            FileUtils.writeQuad(outBytes, 0x18, this.portraitId.get());
+            FileUtils.writeWord(outBytes, 0x1c, this.id.get());
 
             int flags = 0;
             if (this.usedBy.contains(Profession.FIGHTER)) flags = flags | 0x0001;
@@ -191,8 +188,7 @@ public class Item implements Clippable {
             if (this.slots.contains(Slot.BODY)) flags = flags | 0x0200;
             if (this.slots.contains(Slot.GLOVES)) flags = flags | 0x0400;
 
-            outBytes[0x1e] = (byte) (flags & 0xff);
-            outBytes[0x1f] = (byte) ((flags >> 8) & 0xff);
+            FileUtils.writeWord(outBytes, 0x1e, flags);
         }
         out.write(outBytes);
     }

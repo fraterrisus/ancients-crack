@@ -95,12 +95,11 @@ public class SaveGame {
 
         final Pair<Integer, Integer> rotated = rotate(this.facing.get(), this.x.get(), this.y.get());
 
-        outBytes[0x08] = (byte) (rotated.getKey() & 0xff);
-        outBytes[0x0a] = (byte) (rotated.getValue() & 0xff);
-        outBytes[0x0c] = (byte) (this.dungeonLevel.get() & 0xff);
-        outBytes[0x0e] = (byte) (this.facing.get().index() & 0xff);
-        outBytes[0x10] = (byte) (this.unknown.get() & 0xff);
-        outBytes[0x11] = (byte) ((this.unknown.get() >> 8) & 0xff);
+        FileUtils.writeWord(outBytes, 0x08, rotated.getKey());
+        FileUtils.writeWord(outBytes, 0x0a, rotated.getValue());
+        FileUtils.writeWord(outBytes, 0x0c, this.dungeonLevel.get());
+        FileUtils.writeByte(outBytes, 0x0e, this.facing.get().index());
+        FileUtils.writeWord(outBytes, 0x10, this.unknown.get());
 
         out.write(outBytes);
     }
