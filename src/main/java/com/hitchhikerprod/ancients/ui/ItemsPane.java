@@ -3,35 +3,45 @@ package com.hitchhikerprod.ancients.ui;
 import com.hitchhikerprod.ancients.AncientsApp;
 import com.hitchhikerprod.ancients.data.Item;
 import com.hitchhikerprod.ancients.tasks.LoadItemDataTask;
+import com.hitchhikerprod.ancients.util.AppPreferences;
 import com.hitchhikerprod.ancients.util.Clipboard;
 import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class ItemsPane extends AbstractPane<List<Item>> {
+public class ItemsPane extends AbstractPane<ItemsPane.ItemData> {
+    public record ItemData(List<Item> items, Map<Integer, Image> portraits) {}
+
     private TableView<Item> table;
+
+    private ItemData data;
 
     public ItemsPane(AncientsApp app) {
         super(app);
     }
 
     @Override
-    protected Task<List<Item>> getTask(String path) {
+    protected Task<ItemData> getTask(String path) {
         return new LoadItemDataTask(path);
     }
 
     @Override
-    protected void loadData(List<Item> data) {
-        this.table.getItems().setAll(data);
+    protected void loadData(ItemData data) {
+        this.data = data;
+        this.table.getItems().setAll(data.items());
     }
 
     @Override
@@ -41,6 +51,32 @@ public class ItemsPane extends AbstractPane<List<Item>> {
         table.setEditable(false);
 
         final ObservableList<TableColumn<Item, ?>> columns = table.getColumns();
+
+        final TableColumn<Item, Integer> portraitCol = new TableColumn<>("Portrait");
+        portraitCol.setCellValueFactory(new PropertyValueFactory<>("portraitId"));
+        portraitCol.setCellFactory(
+                col -> new TableCell<>() {
+                    @Override
+                    protected void updateItem(Integer item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setAlignment(Pos.CENTER);
+                        if (empty || Objects.isNull(item)) {
+                            this.setGraphic(null);
+                            this.setText("—");
+                        } else {
+                            final Image image = data.portraits().get(item);
+                            final ImageView view = new ImageView(image);
+                            view.setFitHeight(image.getWidth() * 2);
+                            view.setPreserveRatio(true);
+                            view.setSmooth(true);
+                            this.setGraphic(view);
+                            this.setText(null);
+                        }
+                    }
+                }
+        );
+        portraitCol.visibleProperty().bindBidirectional(AppPreferences.getInstance().showIconsProperty());
+        columns.add(portraitCol);
 
         final TableColumn<Item, Integer> valueCol = new TableColumn<>();
         final Label valueLabel = new Label("Value");
