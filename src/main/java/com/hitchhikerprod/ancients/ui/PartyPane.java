@@ -251,6 +251,8 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
         final Label clipPower = new Label();
         grid.add(clipPower, 3, row++);
 
+        // TODO: add checkboxes for Used and Slot
+
         this.itemFields = new ItemFields(playerName, slotName, valueTF, nameTF, countTF, typeMB, powerTF);
         this.clipFields = new ItemClipFields(clipValue, clipName, clipCount, clipType, clipPower);
         Clipboard.get().ifPresent(this::updateClipboard);

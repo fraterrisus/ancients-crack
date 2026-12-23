@@ -12,24 +12,33 @@ import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
-public class MonstersPane extends AbstractPane<List<Monster>> {
+public class MonstersPane extends AbstractPane<MonstersPane.MonsterData> {
+    public record MonsterData(List<Monster> monsters, Map<Integer, Image> portraits) {}
+
     private TableView<Monster> table;
+
+    private MonsterData data;
 
     public MonstersPane(AncientsApp app) {
         super(app);
     }
 
     @Override
-    protected Task<List<Monster>> getTask(String path) {
+    protected Task<MonsterData> getTask(String path) {
         return new LoadMonsterDataTask(path);
     }
 
     @Override
-    protected void loadData(List<Monster> monsters) {
-        this.table.getItems().setAll(monsters);
+    protected void loadData(MonsterData data) {
+        this.data = data;
+        this.table.getItems().setAll(data.monsters);
     }
 
     @Override
@@ -37,6 +46,26 @@ public class MonstersPane extends AbstractPane<List<Monster>> {
         final TableView<Monster> table = new TableView<>();
 
         final ObservableList<TableColumn<Monster, ?>> columns = table.getColumns();
+
+        final TableColumn<Monster, Integer> portraitCol = new TableColumn<>();
+        portraitCol.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().portraitId));
+        portraitCol.setCellFactory(
+                col -> new TableCell<>() {
+                    @Override
+                    protected void updateItem(Integer item, boolean empty) {
+                        super.updateItem(item, empty);
+                        setAlignment(Pos.CENTER);
+                        if (empty || Objects.isNull(item)) {
+                            this.setGraphic(null);
+                            this.setText("—");
+                        } else {
+                            this.setGraphic(new ImageView(data.portraits().get(item)));
+                            this.setText(null);
+                        }
+                    }
+                }
+        );
+        columns.add(portraitCol);
 
         final TableColumn<Monster, String> nameCol = new TableColumn<>("Name");
         nameCol.setCellValueFactory(cell -> new ReadOnlyStringWrapper(FileUtils.reformat(cell.getValue().name)));
