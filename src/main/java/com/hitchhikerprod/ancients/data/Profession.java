@@ -3,7 +3,7 @@ package com.hitchhikerprod.ancients.data;
 import java.util.Arrays;
 
 public enum Profession {
-    FIGHTER(0), THIEF(1), WIZARD(3), CLERIC(2);
+    WARRIOR(0), ROGUE(1), CLERIC(2), MAGE(3);
 
     private final int index;
 

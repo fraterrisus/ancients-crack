@@ -9,7 +9,6 @@ import com.hitchhikerprod.ancients.tasks.LoadPartyDataTask;
 import com.hitchhikerprod.ancients.util.AppPreferences;
 import com.hitchhikerprod.ancients.util.Clipboard;
 import com.hitchhikerprod.ancients.util.Clippable;
-import com.hitchhikerprod.ancients.util.EnumFormat;
 import com.hitchhikerprod.ancients.util.FileUtils;
 import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
@@ -31,7 +30,6 @@ import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -475,13 +473,10 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
 
     private record LocationFields(TextField level, TextField x, TextField y, MenuButton facing) {
         public void bind(SaveGame data) {
-            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
-            integerFormat.setGroupingUsed(false);
-
-            facing.textProperty().bindBidirectional(data.facingProperty(), EnumFormat.getInstance(SaveGame.Facing.class));
-            x.textProperty().bindBidirectional(data.xProperty(), integerFormat);
-            y.textProperty().bindBidirectional(data.yProperty(), integerFormat);
-            level.textProperty().bindBidirectional(data.dungeonLevelProperty(), integerFormat);
+            facing.textProperty().bindBidirectional(data.facingProperty(), enumConverter(SaveGame.Facing.class));
+            x.textProperty().bindBidirectional(data.xProperty(), integerConverter);
+            y.textProperty().bindBidirectional(data.yProperty(), integerConverter);
+            level.textProperty().bindBidirectional(data.dungeonLevelProperty(), integerConverter);
         }
 
         public void unbind(SaveGame data) {
@@ -503,6 +498,44 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
             return value.toLowerCase();
         }
     };
+
+    private static final StringConverter<Number> integerConverter = new StringConverter<>() {
+        @Override
+        public String toString(Number in) {
+            return String.format("%d", in.intValue());
+        }
+
+        @Override
+        public Number fromString(String value) {
+            return Integer.parseInt(value);
+        }
+    };
+
+    private static final StringConverter<Number> minusOne = new StringConverter<>() {
+        @Override
+        public String toString(Number in) {
+            return String.format("%d", in.intValue() + 1);
+        }
+
+        @Override
+        public Number fromString(String value) {
+            return Integer.parseInt(value) - 1;
+        }
+    };
+
+    private static <T extends Enum<T>> StringConverter<T> enumConverter(Class<T> enumType) {
+        return new StringConverter<>() {
+            @Override
+            public String toString(T object) {
+                return object.name();
+            }
+
+            @Override
+            public T fromString(String string) {
+                return Enum.valueOf(enumType, string);
+            }
+        };
+    }
 
     private final class PlayerFields {
         private final TextField name;
@@ -596,28 +629,25 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
         }
 
         public void bind(Player player) {
-            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
-            integerFormat.setGroupingUsed(false);
-
             name.textProperty().bindBidirectional(player.nameProperty(), capitalizer);
             race.textProperty().bindBidirectional(player.raceProperty(), capitalizer);
-            profession.textProperty().bindBidirectional(player.professionProperty(), EnumFormat.getInstance(Profession.class));
-            level.textProperty().bindBidirectional(player.levelProperty(), integerFormat);
-            strength.textProperty().bindBidirectional(player.strengthProperty(), integerFormat);
-            intelligence.textProperty().bindBidirectional(player.intelligenceProperty(), integerFormat);
-            dexterity.textProperty().bindBidirectional(player.dexterityProperty(), integerFormat);
-            constitution.textProperty().bindBidirectional(player.constitutionProperty(), integerFormat);
-            luck.textProperty().bindBidirectional(player.luckProperty(), integerFormat);
+            profession.textProperty().bindBidirectional(player.professionProperty(), enumConverter(Profession.class));
+            level.textProperty().bindBidirectional(player.levelProperty(), integerConverter);
+            strength.textProperty().bindBidirectional(player.strengthProperty(), integerConverter);
+            intelligence.textProperty().bindBidirectional(player.intelligenceProperty(), integerConverter);
+            dexterity.textProperty().bindBidirectional(player.dexterityProperty(), integerConverter);
+            constitution.textProperty().bindBidirectional(player.constitutionProperty(), integerConverter);
+            luck.textProperty().bindBidirectional(player.luckProperty(), integerConverter);
             final var healthProperties = player.healthProperties();
-            healthCur.textProperty().bindBidirectional(healthProperties.getKey(), integerFormat);
-            healthMax.textProperty().bindBidirectional(healthProperties.getValue(), integerFormat);
+            healthCur.textProperty().bindBidirectional(healthProperties.getKey(), integerConverter);
+            healthMax.textProperty().bindBidirectional(healthProperties.getValue(), integerConverter);
             final var manaProperties = player.manaProperties();
-            manaCur.textProperty().bindBidirectional(manaProperties.getKey(), integerFormat);
-            manaMax.textProperty().bindBidirectional(manaProperties.getValue(), integerFormat);
-            phyResist.textProperty().bindBidirectional(player.physicalResistProperty(), integerFormat);
-            magResist.textProperty().bindBidirectional(player.magicalResistProperty(), integerFormat);
-            experience.textProperty().bindBidirectional(player.experienceProperty(), integerFormat);
-            dracos.textProperty().bindBidirectional(player.dracosProperty(), integerFormat);
+            manaCur.textProperty().bindBidirectional(manaProperties.getKey(), integerConverter);
+            manaMax.textProperty().bindBidirectional(manaProperties.getValue(), integerConverter);
+            phyResist.textProperty().bindBidirectional(player.physicalResistProperty(), integerConverter);
+            magResist.textProperty().bindBidirectional(player.magicalResistProperty(), integerConverter);
+            experience.textProperty().bindBidirectional(player.experienceProperty(), integerConverter);
+            dracos.textProperty().bindBidirectional(player.dracosProperty(), integerConverter);
 
             final ObservableList<Item> inventory = player.inventory();
             for (int i = 0; i < 12; i++) {
@@ -671,18 +701,6 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
         }
     }
 
-    private static final StringConverter<Number> minusOne = new StringConverter<>() {
-        @Override
-        public String toString(Number in) {
-            return String.format("%d", in.intValue() + 1);
-        }
-
-        @Override
-        public Number fromString(String value) {
-            return Integer.parseInt(value) - 1;
-        }
-    };
-
     private static final class ItemFields {
         private final Label playerName;
         private final Label slotName;
@@ -706,17 +724,14 @@ public class PartyPane extends AbstractPane<PartyPane.PartyData> {
         private Item boundItem;
 
         public void bind(Player player, String slot, Item item) {
-            final NumberFormat integerFormat = NumberFormat.getIntegerInstance();
-            integerFormat.setGroupingUsed(false);
-
             this.boundItem = item;
             this.playerName.setText(FileUtils.reformat(player.nameProperty().get()));
             this.slotName.setText(slot);
-            this.value.textProperty().bindBidirectional(item.valueProperty(), integerFormat);
+            this.value.textProperty().bindBidirectional(item.valueProperty(), integerConverter);
             this.name.textProperty().bindBidirectional(item.nameProperty(), capitalizer);
             Bindings.bindBidirectional(this.count.textProperty(), item.countProperty(), minusOne);
-            this.type.textProperty().bindBidirectional(item.typeProperty(), EnumFormat.getInstance(Item.Type.class));
-            this.power.textProperty().bindBidirectional(item.powerProperty(), integerFormat);
+            this.type.textProperty().bindBidirectional(item.typeProperty(), enumConverter(Item.Type.class));
+            this.power.textProperty().bindBidirectional(item.powerProperty(), integerConverter);
         }
 
         public void unbind() {

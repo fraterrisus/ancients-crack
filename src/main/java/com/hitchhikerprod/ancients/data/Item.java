@@ -142,9 +142,9 @@ public class Item implements Clippable {
         final int flags = FileUtils.readWord(data, offset + 0x1e);
 
         final EnumSet<Profession> usedBy = EnumSet.noneOf(Profession.class);
-        if ((flags & 0x0001) > 0) usedBy.add(Profession.FIGHTER);
-        if ((flags & 0x0002) > 0) usedBy.add(Profession.THIEF);
-        if ((flags & 0x0004) > 0) usedBy.add(Profession.WIZARD);
+        if ((flags & 0x0001) > 0) usedBy.add(Profession.WARRIOR);
+        if ((flags & 0x0002) > 0) usedBy.add(Profession.ROGUE);
+        if ((flags & 0x0004) > 0) usedBy.add(Profession.MAGE);
         if ((flags & 0x0008) > 0) usedBy.add(Profession.CLERIC);
 
         final EnumSet<Slot> slots = EnumSet.noneOf(Slot.class);
@@ -175,9 +175,9 @@ public class Item implements Clippable {
             FileUtils.writeWord(outBytes, 0x1c, this.id.get());
 
             int flags = 0;
-            if (this.usedBy.contains(Profession.FIGHTER)) flags = flags | 0x0001;
-            if (this.usedBy.contains(Profession.THIEF)) flags = flags | 0x0002;
-            if (this.usedBy.contains(Profession.WIZARD)) flags = flags | 0x0004;
+            if (this.usedBy.contains(Profession.WARRIOR)) flags = flags | 0x0001;
+            if (this.usedBy.contains(Profession.ROGUE)) flags = flags | 0x0002;
+            if (this.usedBy.contains(Profession.MAGE)) flags = flags | 0x0004;
             if (this.usedBy.contains(Profession.CLERIC)) flags = flags | 0x0008;
 
             if (this.slots.contains(Slot.LEFT_HAND)) flags = flags | 0x0010;
